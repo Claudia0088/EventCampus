@@ -42,3 +42,9 @@ Projet réalisé par une équipe de 3 étudiants.
 
 - `frontend/` : partie interface utilisateur
 - `backend/` : partie serveur et API
+
+## Démarrage local avec WampServer
+
+1. Démarrer WampServer pour lancer Apache et MySQL.
+2. Depuis le dossier `backend`, lancer `./mvnw.cmd spring-boot:run`. L’API écoute sur le port **8081**.
+3. Ouvrir la [page de connexion](http://localhost/EventCampus/frontend/pages/connexion.html).

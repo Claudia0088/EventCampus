@@ -1,7 +1,7 @@
 (() => {
     const section = document.getElementById('scanner');
     if (!section) return;
-    const api = `${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8080'}/api/check-in`;
+    const api = `${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8081'}/api/check-in`;
     const eventSelect = document.getElementById('scanEvent');
     const status = document.getElementById('scanStatus');
     const result = document.getElementById('scanResult');
@@ -38,7 +38,8 @@
             ...options, credentials: 'include', cache: 'no-store',
             headers: { Accept: 'application/json', ...options.headers }
         });
-        const data = await response.json().catch(() => ({}));
+        let data;
+        try { data = await response.json(); } catch { throw new Error('Réponse JSON du scanner invalide. Vérifiez le résultat avant de réessayer.'); }
         if (!response.ok) throw new Error(data.message || (response.status === 401 ? 'Session expirée. Reconnectez-vous.'
             : response.status === 403 ? 'Le scan est réservé aux ADMIN et MODERATOR connectés.'
                 : response.status === 413 ? 'Image trop volumineuse. Choisissez une image de moins de 5 Mo.' : 'Scan indisponible. Réessayez.'));
@@ -63,6 +64,7 @@
         say('Vérification du billet et enregistrement de la présence…'); result.textContent = '';
         try {
             const data = await request(path, { method: 'POST', body, headers: { 'X-EventCampus-Scan': '1', ...headers } });
+            if (!data || !['VALID', 'ALREADY_USED'].includes(data.code)) throw new Error('Résultat du scanner invalide. Aucune confirmation de présence disponible.');
             say(data.message || 'Réponse de validation reçue.', data.code === 'VALID' ? 'success' : 'used');
             result.textContent = `${data.student || ''}${data.scannedAt ? ' · ' + data.scannedAt.replace('T', ' ') + ' (Paris)' : ''}`;
             result.dataset.state = data.code === 'VALID' ? 'valid' : 'used';

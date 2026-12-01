@@ -1,7 +1,7 @@
 (() => {
     const container = document.getElementById('reportsList');
     if (!container) return;
-    const api = `${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8080'}/api/moderator/reports`;
+    const api = `${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8081'}/api/moderator/reports`;
     const statusFilter = document.getElementById('reportsFilter');
     const refresh = document.getElementById('reportsRefresh');
     const previous = document.getElementById('reportsPrevious');

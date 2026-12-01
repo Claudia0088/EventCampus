@@ -16,9 +16,11 @@ public class RegistrationService {
     private final UserRepository users;
     private final RegistrationWriteLock lock;
     private final QrCodeRepository codes;
-    public RegistrationService(RegistrationRepository registrations, EventRepository events, UserRepository users, RegistrationWriteLock lock, QrCodeRepository codes) {
+    private final AttendanceRepository attendances;
+    public RegistrationService(RegistrationRepository registrations, EventRepository events, UserRepository users, RegistrationWriteLock lock, QrCodeRepository codes, AttendanceRepository attendances) {
         this.registrations = registrations; this.events = events; this.users = users; this.lock = lock;
         this.codes = codes;
+        this.attendances = attendances;
     }
     public record Availability(Integer idEvent, int capacity, long remaining, boolean open) {}
     public record Item(Integer idRegistration, String status, LocalDateTime registeredAt, EventResponse event, boolean cancellable, boolean qrEligible) {}
@@ -36,13 +38,17 @@ public class RegistrationService {
         return events.findById(id).orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Événement introuvable."));
     }
     private Availability availability(Event event) {
-        long used = registrations.countByEvent_IdEventAndStatus(event.getIdEvent(), "REGISTERED");
+        long used = registrations.countByEvent_IdEventAndStatusIn(event.getIdEvent(), List.of("REGISTERED", "ATTENDED"));
         return new Availability(event.getIdEvent(), event.getCapacity(), Math.max(0, event.getCapacity() - used), future(event));
     }
     private boolean canViewQr(Registration registration) {
         if (!QrCodeService.eligible(registration)) return false;
         return codes.findByRegistration_IdRegistration(registration.getIdRegistration())
                 .map(code -> !code.isUsed() || code.getCode().startsWith("revoked:")).orElse(true);
+    }
+    private boolean canCancel(Registration registration) {
+        return "REGISTERED".equals(registration.getStatus())
+                && !attendances.existsByRegistration_IdRegistrationAndPresentTrue(registration.getIdRegistration());
     }
     @Transactional(readOnly = true)
     public List<Availability> availability() {
@@ -67,8 +73,13 @@ public class RegistrationService {
     @Transactional(readOnly = true)
     public List<Item> mine(String email) {
         return registrations.findByUser_IdUserOrderByRegisteredAtDesc(user(email).getIdUser()).stream()
-                .map(r -> new Item(r.getIdRegistration(), r.getStatus(), r.getRegisteredAt(), EventResponse.from(r.getEvent()),
-                        "REGISTERED".equals(r.getStatus()) && future(r.getEvent()), canViewQr(r))).toList();
+                .map(row -> {
+                    var registration = row.getRegistration();
+                    var event = registration.getEvent();
+                    var response = EventResponse.from(event, row.getCreatorId(), row.getCategoryId(), row.getCategoryName());
+                    return new Item(registration.getIdRegistration(), registration.getStatus(), registration.getRegisteredAt(),
+                            response, canCancel(registration), canViewQr(registration));
+                }).toList();
     }
     public void cancel(String email, Integer id) {
         if (id == null || id <= 0) throw error(HttpStatus.BAD_REQUEST, "Identifiant invalide.");
@@ -78,7 +89,7 @@ public class RegistrationService {
             var user = user(email);
             var registration = registrations.findById(id).orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Inscription introuvable."));
             if (!registration.getUser().getIdUser().equals(user.getIdUser())) throw error(HttpStatus.NOT_FOUND, "Inscription introuvable.");
-            if (!"REGISTERED".equals(registration.getStatus()) || !future(registration.getEvent())) throw error(HttpStatus.CONFLICT, "Annulation non autorisée ou déjà effectuée.");
+            if (!canCancel(registration)) throw error(HttpStatus.CONFLICT, "Cette inscription a déjà été annulée ou la présence a été confirmée.");
             // Fail safe: revoke first. If cancellation then fails, no old QR becomes valid again.
             codes.revoke(id);
             registration.setStatus("CANCELLED"); registrations.saveAndFlush(registration); return null;

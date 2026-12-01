@@ -1,78 +1,83 @@
 ﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Découvrez les événements de votre campus et proposez vos activités à la communauté étudiante avec EventCampus.">
-    <title>EventCampus — La vie étudiante commence ici</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/accueil.css">
-    <script src="js/event-images.js" defer></script>
-    <script src="js/main.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EventCampus — Beyond the Classroom. Découvre les événements du campus et participe à la vie étudiante.">
+  <title>Le campus ne s’arrête pas aux cours. — EventCampus</title>
+  <link rel="icon" type="image/svg+xml" href="images/eventcampus-mark.svg">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layouts.css">
+  <link rel="stylesheet" href="css/header.css">
+  <link rel="stylesheet" href="css/public.css">
+  <link rel="stylesheet" href="css/landing.css">
+  <script src="js/header.js" defer></script>
+  <script src="js/public-ui.js" defer></script>
+  <script src="js/event-images.js" defer></script>
+  <script src="js/main.js" defer></script>
 </head>
-<body class="home-page">
-    <a class="skip-link" href="#contenu">Aller au contenu</a>
-    <header class="home-header">
-        <div class="logo"><a href="index.html">EventCampus</a></div>
-        <nav class="mainNavigation" aria-label="Navigation principale">
-            <a href="index.html" aria-current="page">Accueil</a>
-            <a href="pages/evenements.html">Événements</a>
-            <a href="pages/connexion.html">Connexion</a>
-            <a href="pages/inscription.html" class="nav-register">Inscription <span aria-hidden="true">↗</span></a>
-        </nav>
-    </header>
-    <main id="contenu">
-        <section class="home-hero" aria-labelledby="heroTitle">
-            <div class="home-hero-inner">
-                <div class="hero-copy">
-                    <span class="home-eyebrow hero-badge"><span aria-hidden="true">✦</span> La vie étudiante commence ici</span>
-                    <h1 id="heroTitle">Découvrez, partagez et vivez les événements de <em>votre campus.</em></h1>
-                    <p>Une rencontre, une idée, une nouvelle passion. Retrouvez les activités du campus et faites vivre vos propres initiatives avec la communauté étudiante.</p>
-                    <div class="hero-actions">
-                        <a href="pages/evenements.html" class="primaryButton">Explorer les événements <span aria-hidden="true">→</span></a>
-                        <a href="#pourquoi" class="home-secondary">Découvrir EventCampus</a>
-                    </div>
-                    <p class="hero-footnote"><span aria-hidden="true">✓</span> Découvrez librement. Proposez avec votre compte étudiant.</p>
-                </div>
-                <div class="hero-board" aria-labelledby="boardTitle">
-                    <div class="board-top"><span class="board-monogram" aria-hidden="true">E</span><div><span class="home-eyebrow">VOTRE PROCHAIN RENDEZ-VOUS</span><h2 id="boardTitle">Ça se passe au campus.</h2></div><span class="board-spark" aria-hidden="true">✦</span></div>
-                    <div id="heroEvents" class="hero-events" aria-busy="true"><p class="home-state">Les prochains rendez-vous arrivent...</p></div>
-                    <a href="pages/evenements.html" class="board-bottom">Tout le programme <span aria-hidden="true">↗</span></a>
-                </div>
-            </div>
-            <div class="hero-ribbon"><span>Des idées qui rassemblent.</span><span>Des rencontres qui comptent.</span><span>Un campus qui vit.</span></div>
-        </section>
-        <section class="home-section" id="evenements" aria-labelledby="eventsTitle">
-            <div class="home-section-heading"><div><span class="home-eyebrow">LE PROGRAMME DU CAMPUS</span><h2 id="eventsTitle">Événements à venir</h2><p>Faites de la place aux découvertes dans votre agenda.</p></div><a href="pages/evenements.html" class="home-text-link">Voir tous les événements <span aria-hidden="true">↗</span></a></div>
-            <p id="homeEventsMessage" class="home-state" role="status" aria-live="polite">Chargement des événements...</p>
-            <div class="home-event-grid" id="homeEvents" aria-busy="true"></div>
-            <noscript><p class="home-state">Activez JavaScript pour charger les événements. <a href="pages/evenements.html">Accéder au catalogue</a>.</p></noscript>
-        </section>
-        <section class="home-why" id="pourquoi" aria-labelledby="whyTitle">
-            <div class="home-section">
-                <div class="home-section-heading"><div><span class="home-eyebrow">BIEN PLUS QU’UN AGENDA</span><h2 id="whyTitle">Pourquoi EventCampus ?</h2><p>Votre vie étudiante, avec un peu plus de possibilités.</p></div></div>
-                <div class="home-feature-grid">
-                    <article class="home-feature"><span class="feature-icon" aria-hidden="true">▦</span><h3>Découvrez les événements du campus.</h3><p>Conférences, ateliers, sport ou culture : explorez les événements publiés, même sans compte.</p><a href="pages/evenements.html" class="home-text-link">Trouver une activité <span aria-hidden="true">→</span></a></article>
-                    <article class="home-feature"><span class="feature-icon" aria-hidden="true">◎</span><h3>Participez à la vie étudiante.</h3><p>Repérez les initiatives qui vous ressemblent et découvrez de nouvelles occasions de rencontrer la communauté. Avec votre compte étudiant, inscrivez-vous aux événements publiés dans la limite des places disponibles.</p></article>
-                    <article class="home-feature"><span class="feature-icon" aria-hidden="true">✧</span><h3>Proposez vos propres événements.</h3><p>Un atelier à partager, une idée à concrétiser ? Votre compte étudiant vous permet de soumettre une proposition à la modération.</p><a href="pages/mon-espace.html" class="home-text-link">Accéder à mon espace <span aria-hidden="true">→</span></a></article>
-                </div>
-            </div>
-        </section>
-        <section class="home-section home-how" aria-labelledby="howTitle">
-            <div class="home-section-heading"><div><span class="home-eyebrow">DE L’IDÉE AU RENDEZ-VOUS</span><h2 id="howTitle">Comment ça marche ?</h2><p>Quelques étapes pour faire bouger votre campus.</p></div></div>
-            <ol class="home-steps">
-                <li><span class="step-number" aria-hidden="true">01</span><h3>Découvrir les événements</h3><p>Consultez librement le programme et trouvez votre prochaine activité.</p></li>
-                <li><span class="step-number" aria-hidden="true">02</span><h3>Créer un compte</h3><p>Rejoignez EventCampus pour accéder à votre espace étudiant.</p></li>
-                <li><span class="step-number" aria-hidden="true">03</span><h3>Proposer une activité</h3><p>Présentez votre idée et suivez son statut dans « Mes propositions ».</p></li>
-                <li><span class="step-number" aria-hidden="true">04</span><h3>Attendre la validation</h3><p>Un modérateur examine la proposition avant sa publication au catalogue.</p></li>
-            </ol>
-            <div class="home-invitation"><div><h3>Votre prochaine idée a sa place ici.</h3><p>Commencez par découvrir ce qui fait vivre votre campus.</p></div><a href="pages/inscription.html" class="primaryButton">Rejoindre EventCampus <span aria-hidden="true">↗</span></a></div>
-        </section>
-    </main>
-    <footer class="home-footer">
-        <div><a class="footer-brand" href="index.html">EventCampus</a><p>Les rencontres, les idées et les initiatives<br>qui font vivre votre campus.</p></div>
-        <nav aria-label="Navigation de pied de page"><a href="index.html">Accueil</a><a href="pages/evenements.html">Événements</a><a href="pages/connexion.html">Connexion</a><a href="pages/inscription.html">Inscription</a></nav>
-        <p class="footer-note">© <span id="homeYear">2026</span> EventCampus · Projet universitaire</p>
-    </footer>
+<body class="ec-design ec-public-page ec-home">
+  <a class="ec-skip-link" href="#contenu">Aller au contenu</a>
+  <div id="siteHeader"></div>
+  <main id="contenu" class="ec-container" tabindex="-1">
+    <section class="eh-hero ep-dark" aria-labelledby="heroTitle">
+      <div>
+        <span class="ec-eyebrow ep-brandline"><svg class="ec-icon" aria-hidden="true"><use href="images/eventcampus-symbols.svg#spark"/></svg> Beyond the Classroom</span>
+        <h1 id="heroTitle">Le campus ne s'arrête pas <em>aux cours.</em></h1>
+        <p class="eh-intro">Découvre, participe et crée les événements qui font vibrer ta vie étudiante.</p>
+        <div class="ec-cluster eh-hero-actions">
+          <a class="ec-button" href="pages/evenements.html">Explorer les événements <svg class="ec-icon" aria-hidden="true"><use href="images/eventcampus-symbols.svg#arrow"/></svg></a>
+          <a class="ec-button ec-button--secondary" href="pages/inscription.html" data-session-join><span data-join-label>Rejoindre EventCampus</span> <svg class="ec-icon" aria-hidden="true"><use href="images/eventcampus-symbols.svg#arrow"/></svg></a>
+        </div>
+        <p class="eh-hero-note">Découvre librement. Réserve avec ton compte étudiant.</p>
+      </div>
+      <div class="eh-stage">
+        <div class="eh-pass">
+          <div class="eh-pass-main">
+            <span class="ec-eyebrow">La vie étudiante, en grand</span>
+            <svg class="ec-icon" aria-hidden="true"><use href="images/eventcampus-symbols.svg#ticket"/></svg>
+            <h2 id="boardTitle">Fais place à l'inattendu.</h2>
+            <span class="ec-eyebrow">Des idées. Des rencontres. Des souvenirs.</span>
+          </div>
+          <div class="eh-pass-divider" aria-hidden="true"></div>
+          <div id="heroEvents" aria-busy="true"><p>Chargement du prochain rendez-vous…</p></div>
+        </div>
+        <span class="eh-pass-note">Composition graphique EventCampus · ceci n’est pas un billet</span>
+      </div>
+    </section>
+    <form class="eh-search" action="pages/evenements.html" method="get" role="search" aria-label="Rechercher dans le catalogue">
+      <div class="ec-field"><label class="ec-label" for="homeSearch">Trouve ton prochain rendez-vous</label><div class="eh-search-input"><svg class="ec-icon" aria-hidden="true"><use href="images/eventcampus-symbols.svg#search"/></svg><input class="ec-input" id="homeSearch" type="search" name="q" placeholder="Un événement, un thème, un lieu…" maxlength="200"></div></div>
+      <button class="ec-button" type="submit">Rechercher <svg class="ec-icon" aria-hidden="true"><use href="images/eventcampus-symbols.svg#arrow"/></svg></button>
+    </form>
+    <section class="eh-section" id="evenements" aria-labelledby="eventsTitle">
+      <div class="eh-section-heading"><div><span class="ec-eyebrow">Le programme du campus</span><h2 id="eventsTitle">À mettre dans ton agenda.</h2><p>Les prochains événements publiés par la communauté.</p></div><a class="ep-text-link" href="pages/evenements.html">Tout le programme <svg class="ec-icon" aria-hidden="true"><use href="images/eventcampus-symbols.svg#arrow"/></svg></a></div>
+      <p id="homeEventsMessage" class="eh-state" role="status" aria-live="polite" aria-atomic="true">Chargement des événements…</p>
+      <div class="eh-event-grid" id="homeEvents" aria-busy="true">
+        <div class="ec-card ec-card-body" aria-hidden="true"><div class="ec-skeleton ec-skeleton--cover"></div><div class="ec-skeleton"></div><div class="ec-skeleton ec-skeleton--short"></div></div>
+        <div class="ec-card ec-card-body" aria-hidden="true"><div class="ec-skeleton ec-skeleton--cover"></div><div class="ec-skeleton"></div><div class="ec-skeleton ec-skeleton--short"></div></div>
+        <div class="ec-card ec-card-body" aria-hidden="true"><div class="ec-skeleton ec-skeleton--cover"></div><div class="ec-skeleton"></div><div class="ec-skeleton ec-skeleton--short"></div></div>
+      </div>
+      <button class="ec-button ec-button--secondary" id="homeEventsRetry" type="button" hidden style="margin-top:var(--space-4)">Réessayer le chargement</button>
+      <noscript><p class="eh-state">Active JavaScript pour charger le programme. <a href="pages/evenements.html">Accéder au catalogue</a>.</p></noscript>
+    </section>
+    <section class="eh-section" aria-labelledby="categoriesTitle">
+      <div class="eh-section-heading"><div><span class="ec-eyebrow">À chacun son envie</span><h2 id="categoriesTitle">Explore tes centres d’intérêt.</h2><p>Les catégories présentes dans les événements publiés.</p></div></div>
+      <p id="homeCategoriesMessage" class="ec-help" role="status">Chargement des catégories…</p>
+      <div id="homeCategories" class="eh-categories"></div>
+    </section>
+    <section class="eh-how" id="pourquoi" aria-labelledby="whyTitle">
+      <div class="eh-how-title"><span class="ec-eyebrow" style="color:var(--color-primary)">Bien plus qu’un agenda</span><h2 id="whyTitle">Le meilleur du campus se vit ensemble.</h2><p class="ec-muted">Une conférence qui ouvre des perspectives. Un atelier qui donne envie d’essayer. Une rencontre qui change la journée.</p><svg class="ec-icon" aria-hidden="true"><use href="images/eventcampus-symbols.svg#ticket"/></svg><a class="ep-text-link" href="pages/mon-espace.html">Participer à la vie du campus <svg class="ec-icon" aria-hidden="true"><use href="images/eventcampus-symbols.svg#arrow"/></svg></a></div>
+      <div><h3 id="howTitle" class="ec-sr-only">Comment ça marche ?</h3><ol class="eh-steps">
+        <li><span class="eh-step-number">01</span><div><h3>Découvre ce qui se passe.</h3><p>Explore le catalogue, cherche une activité et trouve ce qui te ressemble.</p></div></li>
+        <li><span class="eh-step-number">02</span><div><h3>Réserve ta place.</h3><p>Connecte-toi avec ton compte étudiant pour t’inscrire, dans la limite des places disponibles.</p></div></li>
+        <li><span class="eh-step-number">03</span><div><h3>Retrouve ton billet.</h3><p>Tes inscriptions et tes QR autorisés sont disponibles dans ton espace personnel.</p></div></li>
+        <li><span class="eh-step-number">04</span><div><h3>Fais aussi bouger le campus.</h3><p>Une idée à partager ? Propose ton événement et suis sa validation par la modération.</p></div></li>
+      </ol></div>
+    </section>
+    <section class="eh-invitation" aria-labelledby="invitationTitle"><div><span class="ec-eyebrow">La suite t’appartient</span><h2 id="invitationTitle">On se retrouve sur le campus ?</h2><p>Une place pour tes envies, tes idées et tes prochaines rencontres.</p></div><a class="ec-button" href="pages/inscription.html" data-session-join><span data-join-label>Rejoindre EventCampus</span> <svg class="ec-icon" aria-hidden="true"><use href="images/eventcampus-symbols.svg#arrow"/></svg></a></section>
+  </main>
+  <footer class="ep-footer"><div class="ec-container"><div class="ep-footer-top"><div><a class="ep-footer-brand" href="index.html"><img src="images/eventcampus-mark.svg" alt="" width="32" height="32">EVENTCAMPUS</a><p>Beyond the Classroom.<br>La plateforme des événements et des initiatives de la communauté étudiante.</p></div><nav aria-label="Navigation de pied de page"><a href="index.html">Accueil</a><a href="pages/evenements.html">Événements</a><a href="pages/connexion.html">Connexion</a><a href="pages/inscription.html">Inscription</a></nav></div><div class="ep-footer-bottom"><span>© <span id="homeYear">2026</span> EventCampus · Projet universitaire</span><span>Le campus ne s’arrête pas aux cours.</span></div></div></footer>
 </body>
 </html>

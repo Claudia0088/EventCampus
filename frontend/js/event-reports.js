@@ -10,7 +10,7 @@
     const status = document.getElementById('eventReportStatus');
     const send = document.getElementById('eventReportSend');
     const close = document.getElementById('eventReportClose');
-    const api = `${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8080'}/api/user/events`;
+    const api = `${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8081'}/api/user/events`;
     const reported = new Set();
     let selected = null, trigger = null, saving = false;
     function say(message, state = 'info') { status.textContent = message; status.dataset.state = state; }

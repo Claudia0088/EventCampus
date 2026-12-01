@@ -1,148 +1,50 @@
-
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Inscription - EventCampus</title>
-
-    <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/auth.css">
-    <link rel="stylesheet" href="../css/responsive.css">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EventCampus — Beyond the Classroom. Découvre les événements du campus et participe à la vie étudiante.">
+  <title>Créer un compte — EventCampus</title>
+  <link rel="icon" type="image/svg+xml" href="../images/eventcampus-mark.svg">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/layouts.css">
+  <link rel="stylesheet" href="../css/header.css">
+  <link rel="stylesheet" href="../css/public.css">
+  <link rel="stylesheet" href="../css/auth-pages.css">
+  <script src="../js/header.js" defer></script>
+  <script src="../js/public-ui.js" defer></script>
+  <script src="../js/inscription.js" defer></script>
 </head>
-
-<body>
-
-    <header>
-        <div class="logo">
-            <a href="../index.html">EventCampus</a>
-        </div>
-
-        <nav class="mainNavigation">
-            <a href="../index.html">Accueil</a>
-            <a href="evenements.html">Événements</a>
-            <a href="connexion.html">Connexion</a>
-            <a href="inscription.html">Inscription</a>
-        </nav>
-    </header>
-
-    <main>
-        <section class="authSection">
-
-            <div class="authCard">
-
-                <h1>Créer un compte</h1>
-
-                <p class="authDescription">
-                    Rejoignez EventCampus pour découvrir et gérer
-                    les événements étudiants.
-                </p>
-
-                <form id="registerForm">
-
-                    <div class="formGroup">
-                        <label for="firstName">Prénom</label>
-                        <input
-                            type="text"
-                            id="firstName"
-                            name="firstName"
-                            placeholder="Votre prénom"
-                            autocomplete="given-name"
-                            required
-                        >
-                    </div>
-
-                    <div class="formGroup">
-                        <label for="lastName">Nom</label>
-                        <input
-                            type="text"
-                            id="lastName"
-                            name="lastName"
-                            placeholder="Votre nom"
-                            autocomplete="family-name"
-                            required
-                        >
-                    </div>
-
-                    <div class="formGroup">
-                        <label for="email">Adresse e-mail</label>
-                        <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            placeholder="exemple@email.com"
-                            autocomplete="email"
-                            required
-                        >
-                    </div>
-
-                    <div class="formGroup">
-                        <label for="password">Mot de passe</label>
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            placeholder="8 caractères minimum"
-                            minlength="8"
-                            autocomplete="new-password"
-                            required
-                        >
-                    </div>
-
-                    <div class="formGroup">
-                        <label for="confirmPassword">
-                            Confirmer le mot de passe
-                        </label>
-                        <input
-                            type="password"
-                            id="confirmPassword"
-                            name="confirmPassword"
-                            placeholder="Retapez votre mot de passe"
-                            minlength="8"
-                            autocomplete="new-password"
-                            required
-                        >
-                    </div>
-
-                    <p
-                        id="registerMessage"
-                        class="formMessage"
-                        role="status"
-                        aria-live="polite"
-                    ></p>
-
-                    <button
-                        type="submit"
-                        id="registerButton"
-                        class="primaryButton authButton"
-                    >
-                        Créer mon compte
-                    </button>
-
-                </form>
-
-                <p class="authFooter">
-                    Vous avez déjà un compte ?
-                    <a href="connexion.html">Se connecter</a>
-                </p>
-
-                <a href="../index.html" class="backLink">
-                    ← Retour à l'accueil
-                </a>
-
-            </div>
-
-        </section>
-    </main>
-
-    <footer>
-        <p>© 2026 EventCampus - Projet étudiant</p>
-    </footer>
-
-    <script src="../js/inscription.js"></script>
-
+<body class="ec-design ec-public-page ec-auth-page">
+  <a class="ec-skip-link" href="#contenu">Aller au formulaire</a>
+  <div id="siteHeader"></div>
+  <main id="contenu" class="ec-container" tabindex="-1">
+    <div class="ea-shell ea-register">
+      <section class="ea-form-panel" aria-labelledby="authTitle">
+        <span class="ec-eyebrow" style="color:var(--color-primary)">Bienvenue dans la communauté</span>
+        <h1 id="authTitle">Crée ton compte.</h1>
+        <p class="ea-description">Un compte étudiant pour réserver tes places, retrouver tes billets et proposer tes idées.</p>
+        <p class="ec-help" style="margin-top:var(--space-3)">Tous les champs sont obligatoires.</p>
+        <form id="registerForm" class="ea-form" aria-describedby="registerMessage">
+          <div class="ea-names"><div class="ec-field"><label class="ec-label" for="firstName">Prénom</label><input class="ec-input" id="firstName" name="firstName" type="text" autocomplete="given-name" required  ></div><div class="ec-field"><label class="ec-label" for="lastName">Nom</label><input class="ec-input" id="lastName" name="lastName" type="text" autocomplete="family-name" required  ></div></div>
+          <div class="ec-field"><label class="ec-label" for="email">Adresse e-mail</label><input class="ec-input" id="email" name="email" type="email" autocomplete="email" required  placeholder="prenom.nom@exemple.fr"></div>
+          <div class="ec-field"><label class="ec-label" for="password">Mot de passe</label><div class="ec-input-action"><input class="ec-input" id="password" name="password" type="password" autocomplete="new-password" required aria-describedby="passwordHelp" minlength="8"><button class="ec-button ec-button--quiet ec-button--icon" type="button" data-password-toggle="password" aria-controls="password" aria-pressed="false" aria-label="Afficher le mot de passe"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#eye"/></svg></button></div><p class="ec-help" id="passwordHelp">8 caractères minimum.</p></div>
+          <div class="ec-field"><label class="ec-label" for="confirmPassword">Confirme ton mot de passe</label><div class="ec-input-action"><input class="ec-input" id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required aria-describedby="confirmPasswordHelp" minlength="8"><button class="ec-button ec-button--quiet ec-button--icon" type="button" data-password-toggle="confirmPassword" aria-controls="confirmPassword" aria-pressed="false" aria-label="Afficher la confirmation du mot de passe"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#eye"/></svg></button></div><p class="ec-help" id="confirmPasswordHelp">Saisis à nouveau le même mot de passe.</p></div>
+          <p id="registerMessage" class="ea-message" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></p>
+          <button id="registerButton" class="ec-button ea-submit" type="submit"><span data-submit-label>Créer mon compte</span><span class="ec-spinner" data-submit-spinner aria-hidden="true" hidden></span><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#arrow"/></svg></button>
+        </form>
+        <div class="ea-form-footer">Déjà dans la communauté ? <a href="connexion.html">Se connecter</a></div>
+        <a class="ep-text-link ea-back" href="../index.html">Retour à l’accueil <svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#arrow"/></svg></a>
+        <noscript><p class="ec-alert ec-alert--warning">Active JavaScript pour créer ton compte en toute sécurité via le serveur.</p></noscript>
+      </section>
+      <aside class="ea-art ep-dark" aria-labelledby="authArtTitle">
+        <div><span class="ec-eyebrow ep-brandline"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#spark"/></svg> Beyond the Classroom</span><h2 id="authArtTitle">Ton prochain souvenir <em>commence ici.</em></h2><p class="ea-art-intro">Des événements à découvrir, des idées à partager et des rencontres à vivre. Ta vie de campus prend une autre dimension.</p></div>
+        <div><div class="ea-art-ticket"><div class="ea-art-ticket-main"><span class="ec-eyebrow">À toi d’écrire la suite</span><strong>Des idées aux souvenirs.</strong><span class="ec-eyebrow">Découvrir / Rencontrer / Participer</span></div><div class="ea-art-ticket-stub"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#spark"/></svg></div></div><p class="ea-art-caption">Composition graphique EventCampus · ceci n’est pas un billet</p></div>
+      </aside>
+    </div>
+  </main>
+  <footer class="ec-container ea-bottom"><span>© <span data-current-year>2026</span> EventCampus · Projet universitaire</span><span>Beyond the Classroom</span></footer>
 </body>
 </html>

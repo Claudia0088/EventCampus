@@ -1,7 +1,7 @@
 (() => {
     const form = document.getElementById('eventProposalForm');
     if (!form) return;
-    const base = `${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8080'}/api/user/events`;
+    const base = `${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8081'}/api/user/events`;
     const message = document.getElementById('proposalMessage');
     const listMessage = document.getElementById('myProposalsMessage');
     const list = document.getElementById('myProposalsContainer');
@@ -20,7 +20,9 @@
             const error = await response.json().catch(() => ({}));
             throw new Error(error.message || 'Impossible de traiter la demande. Réessaie plus tard.');
         }
-        return response.json();
+        const data = await response.json();
+        if (options.method && typeof data?.message !== 'string') throw new Error('Confirmation invalide. Actualise tes propositions pour vérifier le résultat avant de réessayer.');
+        return data;
     }
     function errorText(error) {
         return error instanceof TypeError ? 'Le serveur est inaccessible. Vérifie ta connexion et le démarrage de Spring Boot.' : error.message;
@@ -35,6 +37,8 @@
         try {
             const events = await request('/mine');
             if (!Array.isArray(events)) throw new Error('Réponse du serveur invalide.');
+            const pending = document.getElementById('overviewPending');
+            if (pending) pending.textContent = String(events.filter(event => event.status === 'EN_ATTENTE').length);
             list.replaceChildren(...events.map(event => {
                 const card = node('article', 'event-card', '');
                 const content = node('div', 'event-card-content', '');
@@ -48,7 +52,7 @@
                 return card;
             }));
             listMessage.textContent = events.length ? '' : 'Tu n’as pas encore proposé d’événement.';
-        } catch (error) { listMessage.textContent = errorText(error); }
+        } catch (error) { listMessage.textContent = 'Propositions indisponibles. ' + errorText(error); }
     }
     async function loadCategories() {
         try {

@@ -28,11 +28,16 @@
             const generation = ++requestNumber;
             clearImage();
             document.getElementById('registrationQrEvent').textContent = item.event.title;
-            document.getElementById('registrationQrDate').textContent = `${item.event.eventDate} · ${item.event.eventTime.slice(0, 5)}`;
+            document.getElementById('registrationQrDate').textContent = `${item.event.eventDate} · ${String(item.event.eventTime || '').slice(0, 5)}`;
+            const location = document.getElementById('registrationQrLocation');
+            if (location) location.textContent = item.event.location || 'Lieu non renseigné';
+            const membership = document.getElementById('registrationQrMembership');
+            if (membership) membership.textContent = item.status === 'REGISTERED' ? 'Inscrit' : item.status || '';
             status.textContent = 'Préparation de votre QR code…'; dialog.setAttribute('aria-busy', 'true');
             dialog.showModal(); close.focus(); request = new AbortController();
             try {
-                const response = await fetch(`${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8080'}/api/user/registrations/${item.idRegistration}/qr-code`, {
+                if (window.EventCampusRegistrations && !window.EventCampusRegistrations.canViewQr(item.idRegistration)) throw new Error('Ce billet n’est plus éligible au QR. Actualise tes inscriptions.');
+                const response = await fetch(`${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8081'}/api/user/registrations/${item.idRegistration}/qr-code`, {
                     method: 'POST', credentials: 'include', headers: { Accept: 'image/png, application/json' },
                     cache: 'no-store', signal: request.signal
                 });

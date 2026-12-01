@@ -13,12 +13,16 @@ public record EventResponse(
         LocalDateTime updatedAt, Integer idCreator, Integer idCategory, String categoryName) {
 
     public static EventResponse from(Event event) {
+        return from(event, event.getCreator().getIdUser(), event.getCategory().getIdCategory(),
+                event.getCategory().getName());
+    }
+
+    public static EventResponse from(Event event, Integer creatorId, Integer categoryId, String categoryName) {
         return new EventResponse(
                 event.getIdEvent(), event.getTitle(), event.getDescription(),
                 event.getImage(), event.getEventDate(), event.getEventTime(),
                 event.getLocation(), event.getCapacity(), event.getStatus(),
                 event.getCreatedAt(), event.getUpdatedAt(),
-                event.getCreator().getIdUser(), event.getCategory().getIdCategory(),
-                event.getCategory().getName());
+                creatorId, categoryId, categoryName);
     }
 }

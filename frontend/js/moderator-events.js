@@ -3,7 +3,7 @@
     if (!list) return;
     const message = document.getElementById('moderationMessage');
     const refresh = document.getElementById('refreshPending');
-    const base = `${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8080'}/api/moderator/events`;
+    const base = `${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8081'}/api/moderator/events`;
     let busy = false;
     let pending = [];
     const dialog = document.getElementById('moderationConfirmDialog');
@@ -32,7 +32,8 @@
         const response = await fetch(path.startsWith('http') ? path : base + path, {
             ...options, credentials: 'include', headers: { Accept: 'application/json' }
         });
-        const data = await response.json().catch(() => ({}));
+        let data;
+        try { data = await response.json(); } catch { throw new Error('Réponse JSON invalide. Actualise la liste avant de réessayer une décision.'); }
         if (!response.ok) {
             const error = new Error(response.status === 401 || response.status === 403
                 ? 'Accès réservé aux modérateurs connectés. Vérifie ta session.'
@@ -40,6 +41,7 @@
             error.status = response.status;
             throw error;
         }
+        if (options.method && typeof data?.message !== 'string') throw new Error('Confirmation de décision invalide. Actualise la liste avant de réessayer.');
         return data;
     }
     function errorText(error) {
@@ -148,7 +150,7 @@
         try {
             const result = await request(`/${event.idEvent}/${action}`, { method: 'PATCH' });
             loadStats();
-            pending = pending.filter(item => item.event.idEvent !== event.idEvent);
+            pending = pending.filter(item => String(item.event.idEvent) !== String(event.idEvent));
             render();
             message.textContent = result.message + (pending.length ? '' : ' Aucun événement en attente de validation.');
             try { await fetchPending(); }

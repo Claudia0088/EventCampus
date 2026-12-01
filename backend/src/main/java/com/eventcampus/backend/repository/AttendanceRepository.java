@@ -6,4 +6,5 @@ import java.util.Optional;
 
 public interface AttendanceRepository extends JpaRepository<Attendance, Integer> {
     Optional<Attendance> findByRegistration_IdRegistration(Integer id);
+    boolean existsByRegistration_IdRegistrationAndPresentTrue(Integer id);
 }

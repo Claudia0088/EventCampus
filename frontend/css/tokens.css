@@ -1,0 +1,64 @@
+/* EventCampus · Beyond the Classroom
+   Opt-in scope: add .ec-design to the page root or an isolated component tree.
+   Breakpoints: mobile < 640px; tablet 640–1023px; desktop >= 1024px.
+   Media queries use literal values: CSS custom properties cannot be used there. */
+.ec-design {
+  --color-night: #10172E;
+  --color-primary: #6D28D9;
+  --color-accent: #2563EB;
+  --color-background: #F6F7FB;
+  --color-surface: #FFFFFF;
+  --color-text: #172033;
+  --color-muted: #596579;
+  --color-border: #DDE3EE;
+  --color-success: #166534;
+  --color-success-soft: #F0FDF4;
+  --color-info: #1E40AF;
+  --color-info-soft: #EFF6FF;
+  --color-warning: #854D0E;
+  --color-warning-soft: #FEFCE8;
+  --color-error: #B91C1C;
+  --color-error-soft: #FEF2F2;
+  --color-disabled: #596579;
+  --color-disabled-surface: #E8ECF3;
+  --color-primary-hover: #5720B0;
+  --color-accent-hover: #1D4ED8;
+  --color-control-border: #788397;
+  --font-body: 'Inter', 'Segoe UI', Arial, sans-serif;
+  --font-heading: 'Space Grotesk', 'Arial', sans-serif;
+  --text-xs: .75rem;
+  --text-sm: .875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: clamp(1.75rem, 3vw, 2.5rem);
+  --text-display: clamp(2.75rem, 7vw, 6rem);
+  --leading-tight: 1.08;
+  --leading-heading: 1.2;
+  --leading-body: 1.6;
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+  --radius-sm: .5rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
+  --radius-pill: 999px;
+  --shadow-sm: 0 2px 8px rgb(16 23 46 / 5%);
+  --shadow-card: 0 12px 32px rgb(16 23 46 / 8%);
+  --shadow-dialog: 0 24px 80px rgb(16 23 46 / 24%);
+  --duration-fast: 150ms;
+  --duration-normal: 220ms;
+  --ease-standard: cubic-bezier(.2, .7, .2, 1);
+  --z-sticky: 10;
+  --z-overlay: 20;
+  --z-notification: 30;
+  --width-content: 78rem;
+  --width-reading: 42rem;
+  --width-sidebar: 16rem;
+}

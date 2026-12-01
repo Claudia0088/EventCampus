@@ -17,7 +17,8 @@ class RegistrationServiceTests {
     UserRepository users = mock(UserRepository.class);
     RegistrationWriteLock lock = mock(RegistrationWriteLock.class);
     QrCodeRepository codes = mock(QrCodeRepository.class);
-    RegistrationService service = new RegistrationService(registrations, events, users, lock, codes);
+    AttendanceRepository attendances = mock(AttendanceRepository.class);
+    RegistrationService service = new RegistrationService(registrations, events, users, lock, codes, attendances);
     Map<Integer,Registration> rows = new HashMap<>();
     Event event; User first, second;
     @BeforeEach void setup() {
@@ -29,10 +30,23 @@ class RegistrationServiceTests {
         event = new Event(); event.setIdEvent(10); event.setTitle("Event"); event.setCreator(first); event.setCategory(category);
         event.setStatus("PUBLIE"); event.setCapacity(1); event.setEventDate(LocalDate.now().plusDays(5)); event.setEventTime(LocalTime.NOON);
         when(events.findById(10)).thenReturn(Optional.of(event));
-        when(registrations.countByEvent_IdEventAndStatus(10,"REGISTERED")).thenAnswer(call -> rows.values().stream().filter(r -> "REGISTERED".equals(r.getStatus())).count());
+        when(registrations.countByEvent_IdEventAndStatusIn(eq(10), anyCollection())).thenAnswer(call -> {
+            Collection<String> statuses = call.getArgument(1);
+            return rows.values().stream().filter(r -> statuses.contains(r.getStatus())).count();
+        });
         when(registrations.findByUser_IdUserAndEvent_IdEvent(anyInt(),eq(10))).thenAnswer(call -> Optional.ofNullable(rows.get(call.getArgument(0))));
         when(registrations.findById(anyInt())).thenAnswer(call -> rows.values().stream().filter(r -> r.getIdRegistration().equals(call.getArgument(0))).findFirst());
-        when(registrations.findByUser_IdUserOrderByRegisteredAtDesc(anyInt())).thenAnswer(call -> rows.values().stream().filter(r -> r.getUser().getIdUser().equals(call.getArgument(0))).toList());
+        when(registrations.findByUser_IdUserOrderByRegisteredAtDesc(anyInt())).thenAnswer(call -> rows.values().stream()
+                .filter(r -> r.getUser().getIdUser().equals(call.getArgument(0))).map(r -> {
+                    var ticket = mock(RegistrationRepository.TicketRow.class);
+                    when(ticket.getRegistration()).thenReturn(r);
+                    var creator = r.getEvent().getCreator();
+                    var eventCategory = r.getEvent().getCategory();
+                    when(ticket.getCreatorId()).thenReturn(creator == null ? null : creator.getIdUser());
+                    when(ticket.getCategoryId()).thenReturn(eventCategory == null ? null : eventCategory.getIdCategory());
+                    when(ticket.getCategoryName()).thenReturn(eventCategory == null ? null : eventCategory.getName());
+                    return ticket;
+                }).toList());
         when(registrations.saveAndFlush(any())).thenAnswer(call -> { Registration r = call.getArgument(0); r.setIdRegistration(r.getUser().getIdUser()); rows.put(r.getUser().getIdUser(),r); return r; });
         Object monitor = new Object();
         when(lock.execute(eq(10),any())).thenAnswer(call -> { synchronized(monitor) { return ((Supplier<?>)call.getArgument(1)).get(); } });
@@ -52,10 +66,43 @@ class RegistrationServiceTests {
         service.register("first@test",10); service.cancel("first@test",1); service.register("first@test",10);
         assertEquals(1,rows.size()); assertEquals(1,rows.get(1).getIdRegistration()); assertEquals("REGISTERED",rows.get(1).getStatus());
     }
+    @Test void missingEventMetadataDoesNotPreventReadingOrCancellingRegistration() {
+        service.register("first@test", 10);
+        event.setCreator(null);
+        event.setCategory(null);
+
+        var ticket = service.mine("first@test").getFirst();
+        assertEquals(10, ticket.event().idEvent());
+        assertNull(ticket.event().idCreator());
+        assertNull(ticket.event().categoryName());
+        assertTrue(ticket.cancellable());
+
+        service.cancel("first@test", ticket.idRegistration());
+        assertEquals("CANCELLED", service.mine("first@test").getFirst().status());
+        when(events.findByStatus(eq("PUBLIE"), any())).thenReturn(List.of(event));
+        assertEquals(1, service.availability().getFirst().remaining());
+    }
     @Test void rejectsPrivateCancellationAndRepeatedCancellation() {
         service.register("first@test",10);
         assertThrows(ResponseStatusException.class,()->service.cancel("second@test",1)); assertEquals("REGISTERED",rows.get(1).getStatus());
         service.cancel("first@test",1); assertThrows(ResponseStatusException.class,()->service.cancel("first@test",1));
+    }
+    @Test void pastEventCanBeCancelledIfAttendanceWasNotValidated() {
+        service.register("first@test", 10);
+        event.setEventDate(LocalDate.now().minusDays(1));
+        when(events.findByStatus(eq("PUBLIE"), any())).thenReturn(List.of(event));
+
+        when(attendances.existsByRegistration_IdRegistrationAndPresentTrue(1)).thenReturn(true);
+        assertFalse(service.mine("first@test").getFirst().cancellable());
+        assertThrows(ResponseStatusException.class, () -> service.cancel("first@test", 1));
+        assertEquals(0, service.availability().getFirst().remaining());
+
+        when(attendances.existsByRegistration_IdRegistrationAndPresentTrue(1)).thenReturn(false);
+        assertTrue(service.mine("first@test").getFirst().cancellable());
+        service.cancel("first@test", 1);
+        assertEquals("CANCELLED", service.mine("first@test").getFirst().status());
+        assertEquals(1, service.availability().getFirst().remaining());
+        assertFalse(service.availability().getFirst().open());
     }
     @Test void rejectsDisabledMissingUnpublishedAndPastEvents() {
         first.setStatus("INACTIVE"); assertThrows(ResponseStatusException.class,()->service.register("first@test",10)); first.setStatus("ACTIVE");
