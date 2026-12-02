@@ -9,35 +9,29 @@
     <link rel="stylesheet" href="../css/moderator.css">
     <link rel="stylesheet" href="../css/admin.css">
     <link rel="stylesheet" href="../css/header.css">
-    <script src="../js/api.js" defer></script>
     <script src="../js/header.js" defer></script>
     <script src="../js/espace.js" defer></script>
     <script src="../js/admin.js" defer></script>
     <link rel="stylesheet" href="../css/qr-scanner.css">
     <script src="../js/qr-scanner.js" defer></script>
-</head>
-<body class="moderator-dashboard admin-dashboard">
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/layouts.css">
+<link rel="stylesheet" href="../css/public.css">
+<link rel="stylesheet" href="../css/events-v2.css">
+<link rel="stylesheet" href="../css/application.css"><script src="../js/application-ui.js" defer></script></head>
+<body class="moderator-dashboard admin-dashboard ec-design ec-public-page ec-app ec-v2"><a class="ec-skip-link" href="#contenu">Aller au contenu de l’espace</a>
     <div id="siteHeader"></div>
-<div class="dashboard-layout horizontal-dashboard">
-    <div class="dashboard-header" role="region" aria-label="Navigation de votre espace">
-
-<button type="button" id="menuToggle" class="menu-toggle" aria-label="Ouvrir le menu" aria-controls="dashboardNavigation" aria-expanded="false"><span aria-hidden="true">&#9776;</span><span>Menu</span></button>
-<nav class="header-nav" id="dashboardNavigation" aria-label="Navigation de l'administration">
-            <a href="#accueil" class="nav-link active"><span aria-hidden="true">⌂</span><span>Tableau de bord</span></a>
-            <a href="#utilisateurs" class="nav-link"><span aria-hidden="true">◎</span><span>Utilisateurs</span></a>
-            <a href="#categories" class="nav-link"><span aria-hidden="true">▤</span><span>Catégories</span></a>
-            <a href="#evenements" class="nav-link"><span aria-hidden="true">▦</span><span>Événements</span></a>
-            <a href="#profil" class="nav-link"><span aria-hidden="true">◉</span><span>Mon profil</span></a>
-            <a href="#scanner" class="nav-link"><span aria-hidden="true">&#9638;</span><span>Scanner les pr&eacute;sences</span></a>
-</nav>
-</div>
-    <main class="dashboard-main">
+<div class="dashboard-layout">
+    <aside class="dashboard-header" role="region" aria-label="Navigation de votre espace"><div class="app-sidebar-title"><span class="ec-eyebrow">Beyond the Classroom</span><strong>Administration</strong></div><button type="button" id="menuToggle" class="menu-toggle" aria-label="Ouvrir le menu de l’espace" aria-controls="dashboardNavigation" aria-expanded="false">Rubriques de mon espace</button><nav class="header-nav" id="dashboardNavigation" aria-label="Navigation de Administration"><a href="#accueil" class="nav-link active"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#ticket"/></svg><span>Vue générale</span></a><a href="#utilisateurs" class="nav-link"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#people"/></svg><span>Utilisateurs & rôles</span></a><a href="#categories" class="nav-link"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#layers"/></svg><span>Catégories</span></a><a href="#evenements" class="nav-link"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#calendar"/></svg><span>Événements</span></a><a href="#scanner" class="nav-link"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#search"/></svg><span>Scanner les présences</span></a><a href="#profil" class="nav-link"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#people"/></svg><span>Mon profil</span></a></nav><div class="app-sidebar-foot">EVENTCAMPUS<br>La vie étudiante ne s'arrête pas aux cours.</div></aside>
+    <main class="dashboard-main" id="contenu" tabindex="-1">
 
         <div class="dashboard-content">
             <div id="dashboardAlert" role="alert" hidden></div>
             <section id="accueil" class="moderator-welcome dashboard-section">
                 <div><span class="welcome-eyebrow">UNE VUE D'ENSEMBLE DU CAMPUS</span><h1>Bienvenue dans votre espace d'administration</h1><p>Bonjour <strong id="welcomeName">...</strong>. Retrouvez les comptes, les catégories et les événements de la plateforme dans votre espace de supervision.</p></div>
-                <div class="moderator-welcome-mark" aria-hidden="true">▦</div>
+                <div class="moderator-welcome-mark" aria-hidden="true"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#layers"/></svg></div>
             </section>
             <div class="admin-load-bar"><p id="adminMessage" role="status" aria-live="polite">Chargement du tableau de bord...</p><button type="button" class="secondary-button" id="reloadAdmin">Actualiser</button></div>
             <section class="admin-stats" aria-label="Statistiques de la plateforme" id="adminStats" aria-busy="true">
@@ -52,7 +46,7 @@
             <section id="utilisateurs" class="dashboard-section">
                 <div class="section-heading"><div><span class="section-eyebrow">LES MEMBRES DU CAMPUS</span><h2>Utilisateurs</h2><p class="section-description">Gérez les rôles et les accès des comptes. Chaque modification nécessite une confirmation.</p></div></div>
                 <label class="event-search admin-search"><span aria-hidden="true">⌕</span><input id="adminUserSearch" type="search" placeholder="Nom, e-mail, rôle ou statut..." aria-label="Rechercher un utilisateur"></label>
-                <div class="admin-table-wrap"><table><caption class="sr-only">Comptes existants</caption><thead><tr><th scope="col">Nom</th><th scope="col">E-mail</th><th scope="col">Rôle</th><th scope="col">Statut</th><th scope="col">Actions</th></tr></thead><tbody id="adminUsers"><tr><td colspan="5">Chargement...</td></tr></tbody></table></div>
+                <div class="admin-table-wrap"><table class="ec-table"><caption class="sr-only">Comptes existants</caption><thead><tr><th scope="col">Nom</th><th scope="col">E-mail</th><th scope="col">Rôle</th><th scope="col">Statut</th><th scope="col">Actions</th></tr></thead><tbody id="adminUsers"><tr><td colspan="5">Chargement...</td></tr></tbody></table></div>
             </section>
             <section id="categories" class="dashboard-section">
                 <div class="section-heading"><div><span class="section-eyebrow">ORGANISER LE CATALOGUE</span><h2>Catégories</h2><p class="section-description">Gérez les catégories. Une catégorie utilisée par un événement ne peut pas être supprimée.</p></div></div>
@@ -62,7 +56,7 @@
             <section id="evenements" class="dashboard-section">
                 <div class="section-heading"><div><span class="section-eyebrow">SUPERVISION DU PROGRAMME</span><h2>Événements</h2><p class="section-description">Une vue de tous les événements et de leur statut.</p></div></div>
                 <label class="event-filter admin-filter"><span>Filtrer par statut</span><select id="adminStatusFilter"><option value="">Tous les statuts</option></select></label>
-                <div class="admin-table-wrap"><table><caption class="sr-only">Événements du campus</caption><thead><tr><th scope="col">Titre</th><th scope="col">Créateur</th><th scope="col">Catégorie</th><th scope="col">Date</th><th scope="col">Statut</th></tr></thead><tbody id="adminEvents"><tr><td colspan="5">Chargement...</td></tr></tbody></table></div>
+                <div class="admin-table-wrap"><table class="ec-table"><caption class="sr-only">Événements du campus</caption><thead><tr><th scope="col">Titre</th><th scope="col">Créateur</th><th scope="col">Catégorie</th><th scope="col">Date</th><th scope="col">Statut</th></tr></thead><tbody id="adminEvents"><tr><td colspan="5">Chargement...</td></tr></tbody></table></div>
             </section>
             <section id="scanner" class="dashboard-section" aria-labelledby="scannerTitle">
     <div class="section-heading"><div><span class="section-eyebrow">PR&Eacute;SENCES</span><h2 id="scannerTitle">Scanner les pr&eacute;sences</h2><p class="section-description">Choisissez un &eacute;v&eacute;nement, scannez le billet puis confirmez la pr&eacute;sence.</p></div></div>
@@ -70,7 +64,7 @@
         <div class="qr-scanner-event"><label for="scanEvent">Choisir un &eacute;v&eacute;nement<select id="scanEvent" aria-describedby="scanEventHint"><option value="">Chargement...</option></select></label><button type="button" id="scanRefresh" class="secondary-button">Actualiser</button></div>
         <p id="scanEventHint" class="qr-scanner-hint">&Eacute;v&eacute;nements du jour, heure de Paris.</p>
         <div class="qr-scanner-actions"><button type="button" id="scanStart" class="primary-button" disabled>Ouvrir la cam&eacute;ra</button><button type="button" id="scanConfirm" class="secondary-button" disabled>Valider la pr&eacute;sence</button><button type="button" id="scanStop" class="secondary-button" hidden>Arr&ecirc;ter la cam&eacute;ra</button></div>
-        <video id="scanVideo" autoplay muted playsinline hidden aria-label="Aper&ccedil;u de la cam&eacute;ra pour lire le QR code"></video>
+        <div class="scan-stage"><span class="scan-placeholder">La caméra apparaîtra ici après autorisation.</span><video id="scanVideo" autoplay muted playsinline hidden aria-label="Aper&ccedil;u de la cam&eacute;ra pour lire le QR code"></video></div>
         <button type="button" id="scanCapture" class="primary-button" hidden>Photographier et valider</button>
         <div class="qr-scanner-feedback"><p id="scanStatus" role="status" aria-live="polite" aria-atomic="true">Chargement...</p><p id="scanResult" aria-live="polite" aria-atomic="true"></p></div>
         <details id="scanAlternative" class="qr-scanner-alternative"><summary>Autre m&eacute;thode de scan <span aria-hidden="true">&#9662;</span></summary>
@@ -96,7 +90,7 @@
             <p id="userActionDetails"></p>
             <label id="userRoleLabel">Nouveau rôle<select id="userRoleSelect"><option>USER</option><option>MODERATOR</option><option>ADMIN</option></select></label>
             <p id="userActionMessage" role="status" aria-live="polite"></p>
-            <div class="event-card-footer"><button type="button" class="secondary-button" id="cancelUserAction">Annuler</button><button type="submit" class="primary-button" id="confirmUserAction">Confirmer</button></div>
+            <div class="event-card-footer"><button type="button" class="secondary-button" id="cancelUserAction" autofocus>Annuler</button><button type="submit" class="primary-button" id="confirmUserAction">Confirmer</button></div>
         </form>
     </dialog>
     <dialog id="categoryDialog" class="admin-dialog" aria-labelledby="categoryDialogTitle">
@@ -109,7 +103,7 @@
                 <label>Description facultative<textarea id="categoryDescription" maxlength="255" rows="4"></textarea></label>
             </div>
             <p id="categoryDialogMessage" role="status" aria-live="polite"></p>
-            <div class="event-card-footer"><button type="button" class="secondary-button" id="cancelCategory">Annuler</button><button type="submit" class="primary-button" id="confirmCategory">Confirmer l'enregistrement</button></div>
+            <div class="event-card-footer"><button type="button" class="secondary-button" id="cancelCategory" autofocus>Annuler</button><button type="submit" class="primary-button" id="confirmCategory">Confirmer l'enregistrement</button></div>
         </form>
     </dialog>
 </body>

@@ -29,16 +29,18 @@
     const categoryCancel = document.getElementById('cancelCategory');
     let categoryAction = null;
     async function categoryRequest(path, options = {}) {
-        const response = await window.EventCampusApi.fetch(`/admin/categories${path}`, {
-            ...options, headers: { Accept: 'application/json', ...(options.headers || {}) }
+        const response = await fetch(`${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8081'}/api/admin/categories${path}`, {
+            ...options, credentials: 'include', headers: { Accept: 'application/json', ...(options.headers || {}) }
         });
-        const result = await response.json().catch(() => ({}));
+        let result;
+        try { result = await response.json(); } catch { throw new Error('Réponse JSON invalide. Actualisez la liste pour vérifier le résultat avant de réessayer.'); }
         if (!response.ok) throw new Error(result.message || (response.status === 401 || response.status === 403
             ? 'Accès réservé aux administrateurs connectés.' : 'Opération impossible. Réessayez plus tard.'));
+        if (options.method && typeof result?.message !== 'string') throw new Error('Confirmation invalide. Actualisez les catégories pour vérifier le résultat.');
         return result;
     }
     async function openCategory(kind, category = null) {
-        if (busy || saving) return;
+        if (busy || saving || categoryDialog.open || dialog.open) return;
         if (kind === 'delete') {
             saving = true; renderCategories();
             try {
@@ -75,7 +77,7 @@
         if (!data.categories.length) categories.append(node('p', 'Aucune catégorie enregistrée.'));
     }
     function openAction(user, kind) {
-        if (busy || saving) return;
+        if (busy || saving || dialog.open || categoryDialog.open) return;
         action = { user, kind };
         document.getElementById('userActionTitle').textContent = kind === 'role' ? 'Modifier le rôle' : user.status === 'ACTIVE' ? 'Désactiver le compte' : 'Activer le compte';
         document.getElementById('userActionDetails').textContent = `${user.firstName} ${user.lastName} (${user.email}) · Rôle actuel : ${user.role}. Confirmez-vous cette modification des accès ?`;
@@ -129,8 +131,8 @@
         busy = true; refresh.disabled = true; stats.setAttribute('aria-busy', 'true');
         message.textContent = 'Chargement du tableau de bord...';
         try {
-            const response = await window.EventCampusApi.fetch('/admin/dashboard', {
-                headers: { Accept: 'application/json' }
+            const response = await fetch(`${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8081'}/api/admin/dashboard`, {
+                credentials: 'include', headers: { Accept: 'application/json' }
             });
             if (response.status === 401 || response.status === 403) throw new Error('Accès réservé aux administrateurs connectés. Vérifiez votre session.');
             if (!response.ok) throw new Error('Le tableau de bord est momentanément indisponible. Réessayez avec « Actualiser ».');
@@ -166,17 +168,19 @@
         try {
             const { user, kind } = action;
             const value = kind === 'role' ? roleSelect.value : user.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
-            const response = await window.EventCampusApi.fetch(`/admin/users/${user.idUser}/${kind}`, {
-                method: 'PATCH', headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+            const response = await fetch(`${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8081'}/api/admin/users/${user.idUser}/${kind}`, {
+                method: 'PATCH', credentials: 'include', headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
                 body: JSON.stringify({ [kind]: value })
             });
-            const result = await response.json().catch(() => ({}));
+            let result;
+            try { result = await response.json(); } catch { throw new Error('Réponse JSON invalide. Actualisez les utilisateurs pour vérifier le résultat.'); }
             if (!response.ok) throw new Error(result.message || 'Modification refusée. Vérifiez votre session et réessayez.');
+            if (typeof result?.message !== 'string') throw new Error('Confirmation invalide. Actualisez les utilisateurs pour vérifier le résultat.');
             dialog.close();
             await load();
             message.textContent = data ? result.message : 'Modification enregistrée, mais actualisation impossible. Réessayez avec « Actualiser ».';
         } catch (error) { actionMessage.textContent = error instanceof TypeError ? 'Serveur inaccessible. Vérifiez le résultat avec « Actualiser » avant de réessayer.' : error.message; }
-        finally { saving = false; confirmButton.disabled = false; cancelButton.disabled = false; roleSelect.disabled = false; renderUsers(); }
+        finally { saving = false; confirmButton.disabled = false; cancelButton.disabled = false; roleSelect.disabled = false; renderUsers(); renderCategories(); }
     });
     search.addEventListener('input', renderUsers);
     addCategory.addEventListener('click', () => openCategory('create'));

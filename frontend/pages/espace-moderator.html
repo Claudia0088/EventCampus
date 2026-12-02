@@ -11,31 +11,28 @@
     <link rel="stylesheet" href="../css/moderator.css">
 
     <link rel="stylesheet" href="../css/header.css">
-    <script src="../js/api.js" defer></script>
     <script src="../js/header.js" defer></script>
     <script src="../js/espace.js" defer></script>
     <script src="../js/moderator-events.js" defer></script>
+    <link rel="stylesheet" href="../css/reports.css">
+    <script src="../js/moderator-reports.js" defer></script>
     <link rel="stylesheet" href="../css/qr-scanner.css">
     <script src="../js/qr-scanner.js" defer></script>
-</head>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/layouts.css">
+<link rel="stylesheet" href="../css/public.css">
+<link rel="stylesheet" href="../css/events-v2.css">
+<link rel="stylesheet" href="../css/application.css"><script src="../js/application-ui.js" defer></script></head>
 
-<body class="moderator-dashboard">
+<body class="moderator-dashboard ec-design ec-public-page ec-app ec-v2"><a class="ec-skip-link" href="#contenu">Aller au contenu de l’espace</a>
     <div id="siteHeader"></div>
-    <div class="dashboard-layout horizontal-dashboard">
+    <div class="dashboard-layout">
 
-        <div class="dashboard-header" role="region" aria-label="Navigation de votre espace">
+        <aside class="dashboard-header" role="region" aria-label="Navigation de votre espace"><div class="app-sidebar-title"><span class="ec-eyebrow">Beyond the Classroom</span><strong>Modération</strong></div><button type="button" id="menuToggle" class="menu-toggle" aria-label="Ouvrir le menu de l’espace" aria-controls="dashboardNavigation" aria-expanded="false">Rubriques de mon espace</button><nav class="header-nav" id="dashboardNavigation" aria-label="Navigation de Modération"><a href="#accueil" class="nav-link active"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#ticket"/></svg><span>Vue générale</span></a><a href="#evenements" class="nav-link"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#layers"/></svg><span>Propositions</span></a><a href="#scanner" class="nav-link"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#search"/></svg><span>Scanner les présences</span></a><a href="#signalements" class="nav-link"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#info"/></svg><span>Signalements</span></a><a href="#profil" class="nav-link"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#people"/></svg><span>Mon profil</span></a></nav><div class="app-sidebar-foot">EVENTCAMPUS<br>La vie étudiante ne s'arrête pas aux cours.</div></aside>
 
-<button type="button" id="menuToggle" class="menu-toggle" aria-label="Ouvrir le menu" aria-controls="dashboardNavigation" aria-expanded="false"><span aria-hidden="true">&#9776;</span><span>Menu</span></button>
-<nav class="header-nav" id="dashboardNavigation" aria-label="Navigation de modération">
-                <a href="#accueil" class="nav-link active"><span aria-hidden="true">⌂</span><span>Accueil</span></a>
-                <a href="#signalements" class="nav-link"><span aria-hidden="true">⚑</span><span>Signalements</span></a>
-                <a href="#evenements" class="nav-link"><span aria-hidden="true">▦</span><span>Événements en attente</span></a>
-                <a href="#profil" class="nav-link"><span aria-hidden="true">◎</span><span>Mon profil</span></a>
-                <a href="#scanner" class="nav-link"><span aria-hidden="true">&#9638;</span><span>Scanner les pr&eacute;sences</span></a>
-</nav>
-</div>
-
-        <main class="dashboard-main">
+        <main class="dashboard-main" id="contenu" tabindex="-1">
 
 
 
@@ -49,7 +46,7 @@
                     <p>Examinez les propositions d'événements et contribuez à une communauté étudiante dynamique.</p>
                     <a href="#evenements" class="primary-button">Examiner les propositions <span aria-hidden="true">→</span></a>
                 </div>
-                <div class="moderator-welcome-mark" aria-hidden="true">✓</div>
+                <div class="moderator-welcome-mark" aria-hidden="true"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#check"/></svg></div>
             </section>
 
             <section class="moderator-stats" aria-label="Statistiques des événements">
@@ -61,19 +58,14 @@
             <section id="signalements" class="dashboard-section">
                 <div class="section-heading"><div><span class="section-eyebrow">VEILLE DU CAMPUS</span><h2>Signalements</h2></div></div>
 
-                <div class="moderator-panel moderator-coming-soon">
-                    <h3>Suivi des signalements</h3>
-
-                    <p>
-                        Cette rubrique permettra de consulter les contenus
-                        signalés et de traiter les demandes de modération.
-                    </p>
-
-                    <p>
-                        <strong>Statut :</strong>
-                        Fonctionnalité à venir.
-                    </p>
+                <p class="section-description">Consultez les alertes de la communauté et suivez leur traitement.</p>
+                <div class="reports-toolbar">
+                    <label for="reportsFilter">Filtrer par statut<select id="reportsFilter"><option value="PENDING">En attente</option><option value="RESOLVED">Traités</option><option value="REJECTED">Rejetés</option><option value="">Tous les statuts</option></select></label>
+                    <button type="button" id="reportsRefresh" class="secondary-button">Actualiser les signalements</button>
                 </div>
+                <p id="reportsMessage" class="report-feedback" role="status" aria-live="polite" aria-atomic="true">Chargement des signalements…</p>
+                <div id="reportsList" class="reports-grid" aria-busy="true"></div>
+                <nav class="reports-pagination" aria-label="Pages des signalements"><button type="button" id="reportsPrevious" class="secondary-button" disabled>Précédent</button><span id="reportsPage" aria-live="polite"></span><button type="button" id="reportsNext" class="secondary-button" disabled>Suivant</button></nav>
             </section>
 
             <section id="evenements" class="dashboard-section">
@@ -89,7 +81,7 @@
         <div class="qr-scanner-event"><label for="scanEvent">Choisir un &eacute;v&eacute;nement<select id="scanEvent" aria-describedby="scanEventHint"><option value="">Chargement...</option></select></label><button type="button" id="scanRefresh" class="secondary-button">Actualiser</button></div>
         <p id="scanEventHint" class="qr-scanner-hint">&Eacute;v&eacute;nements du jour, heure de Paris.</p>
         <div class="qr-scanner-actions"><button type="button" id="scanStart" class="primary-button" disabled>Ouvrir la cam&eacute;ra</button><button type="button" id="scanConfirm" class="secondary-button" disabled>Valider la pr&eacute;sence</button><button type="button" id="scanStop" class="secondary-button" hidden>Arr&ecirc;ter la cam&eacute;ra</button></div>
-        <video id="scanVideo" autoplay muted playsinline hidden aria-label="Aper&ccedil;u de la cam&eacute;ra pour lire le QR code"></video>
+        <div class="scan-stage"><span class="scan-placeholder">La caméra apparaîtra ici après autorisation.</span><video id="scanVideo" autoplay muted playsinline hidden aria-label="Aper&ccedil;u de la cam&eacute;ra pour lire le QR code"></video></div>
         <button type="button" id="scanCapture" class="primary-button" hidden>Photographier et valider</button>
         <div class="qr-scanner-feedback"><p id="scanStatus" role="status" aria-live="polite" aria-atomic="true">Chargement...</p><p id="scanResult" aria-live="polite" aria-atomic="true"></p></div>
         <details id="scanAlternative" class="qr-scanner-alternative"><summary>Autre m&eacute;thode de scan <span aria-hidden="true">&#9662;</span></summary>
@@ -140,6 +132,21 @@
                 <button type="submit" id="moderationConfirmSubmit" class="primary-button">Confirmer la publication</button>
             </div>
         </form>
+    </dialog>
+    <dialog id="reportDetailDialog" class="reports-dialog" aria-labelledby="reportDetailHeading" aria-describedby="reportDetailTitle">
+        <span class="section-eyebrow">SIGNALEMENT</span>
+        <h2 id="reportDetailHeading">Détails du signalement</h2>
+        <p id="reportDetailTitle" class="report-event-title"></p>
+        <p id="reportDetailMeta" class="report-hint"></p>
+        <h3 class="report-explanation-heading">Explication</h3>
+        <p id="reportDetailExplanation" class="report-explanation"></p>
+        <p id="reportDetailStatus" class="report-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+        <div id="reportDetailActions" class="reports-dialog-actions" hidden><button type="button" id="reportResolve" class="primary-button">Marquer comme traité</button><button type="button" id="reportReject" class="secondary-button">Rejeter</button></div>
+        <form id="reportDecisionForm" class="report-decision" hidden>
+            <h3 id="reportDecisionTitle"></h3><p id="reportDecisionText"></p>
+            <div class="reports-dialog-actions"><button type="button" id="reportDecisionCancel" class="secondary-button">Annuler</button><button type="submit" id="reportDecisionConfirm" class="primary-button">Confirmer</button></div>
+        </form>
+        <div class="reports-dialog-actions"><button type="button" id="reportDetailClose" class="secondary-button" autofocus>Fermer</button></div>
     </dialog>
 </body>
 </html>

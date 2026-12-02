@@ -15,68 +15,34 @@
     <link rel="stylesheet" href="../css/espace.css">
 
     <link rel="stylesheet" href="../css/header.css">
-    <script src="../js/api.js" defer></script>
     <script src="../js/header.js" defer></script>
     <script src="../js/espace.js" defer></script>
     <script src="../js/event-images.js" defer></script>
     <script src="../js/qr-code.js" defer></script>
-    <script src="../js/event-registrations.js" defer></script>
+    <script src="../js/event-ui.js" defer></script><script src="../js/event-registrations.js" defer></script>
+    <link rel="stylesheet" href="../css/reports.css">
+    <script src="../js/event-reports.js" defer></script>
     <script src="../js/student-events.js" defer></script>
     <script src="../js/event-proposals.js" defer></script>
-</head>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/layouts.css">
+<link rel="stylesheet" href="../css/public.css">
+<link rel="stylesheet" href="../css/events-v2.css">
+<link rel="stylesheet" href="../css/application.css"><script src="../js/application-ui.js" defer></script></head>
 
-<body>
+<body class=" ec-design ec-public-page ec-app ec-v2"><a class="ec-skip-link" href="#contenu">Aller au contenu de l’espace</a>
     <div id="siteHeader"></div>
-<div class="dashboard-layout horizontal-dashboard">
+<div class="dashboard-layout">
 
     <!-- =============== MENU LATÉRAL =============== -->
-    <div class="dashboard-header" role="region" aria-label="Navigation de votre espace">
-
-<button type="button" id="menuToggle" class="menu-toggle" aria-label="Ouvrir le menu" aria-controls="dashboardNavigation" aria-expanded="false"><span aria-hidden="true">&#9776;</span><span>Menu</span></button>
-<nav class="header-nav" id="dashboardNavigation" aria-label="Navigation principale">
-
-            <a href="#accueil" class="nav-link active" data-section="accueil">
-                <span aria-hidden="true">⌂</span>
-                <span>Accueil</span>
-            </a>
-
-            <a href="#evenements" class="nav-link" data-section="evenements">
-                <span aria-hidden="true">▦</span>
-                <span>Événements</span>
-            </a>
-
-            <a
-                href="#inscriptions"
-                class="nav-link"
-                data-section="inscriptions"
-                id="registrationsNav"
-            >
-                <span aria-hidden="true">✓</span>
-                <span>Mes inscriptions</span>
-            </a>
-
-            <a href="#favoris" class="nav-link" data-section="favoris">
-                <span aria-hidden="true">♡</span>
-                <span>Mes favoris</span>
-            </a>
-
-            <a href="#profil" class="nav-link" data-section="profil">
-                <span aria-hidden="true">◎</span>
-                <span>Mon profil</span>
-            </a>
-
-            <a href="#propositions" class="nav-link" data-section="propositions">
-                <span aria-hidden="true">+</span>
-                <span>Mes propositions</span>
-            </a>
-
-        </nav>
-</div>
+    <aside class="dashboard-header" role="region" aria-label="Navigation de votre espace"><div class="app-sidebar-title"><span class="ec-eyebrow">Beyond the Classroom</span><strong>Mon campus</strong></div><button type="button" id="menuToggle" class="menu-toggle" aria-label="Ouvrir le menu de l’espace" aria-controls="dashboardNavigation" aria-expanded="false">Rubriques de mon espace</button><nav class="header-nav" id="dashboardNavigation" aria-label="Navigation de Mon campus"><a href="#accueil" class="nav-link active"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#ticket"/></svg><span>Vue générale</span></a><a href="#evenements" class="nav-link"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#calendar"/></svg><span>Catalogue</span></a><a href="#inscriptions" class="nav-link" id="registrationsNav"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#ticket"/></svg><span>Mes billets</span></a><a href="#propositions" class="nav-link"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#layers"/></svg><span>Mes propositions</span></a><a href="#profil" class="nav-link"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#people"/></svg><span>Mon profil</span></a></nav><div class="app-sidebar-foot">EVENTCAMPUS<br>La vie étudiante ne s'arrête pas aux cours.</div></aside>
 
 
 
     <!-- =============== CONTENU PRINCIPAL =============== -->
-    <main class="dashboard-main">
+    <main class="dashboard-main" id="contenu" tabindex="-1">
 
         <div class="dashboard-utility"><a class="topbar-link" href="../index.html">
                 <span aria-hidden="true">←</span>
@@ -100,7 +66,7 @@
 
                     <h1>
                         Bonjour,
-                        <span id="welcomeName">étudiant</span> !
+                        <span id="welcomeName">étudiant</span>&nbsp;!
                     </h1>
 
                     <p id="welcomeDescription">
@@ -114,16 +80,9 @@
                     </a>
                 </div>
 
-                <div class="welcome-illustration" aria-hidden="true">
-                    <div class="illustration-circle"></div>
-                    <div class="illustration-sun"></div>
-                    <div class="illustration-book">E</div>
-                    <div class="illustration-caption">La vie étudiante</div>
-                </div>
+                <div class="welcome-illustration" aria-hidden="true"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#ticket"/></svg></div></section>
 
-            </section>
-
-            <!-- =============== INFORMATIONS DU COMPTE =============== -->
+            <section class="student-stats" aria-label="Ta vue générale"><article class="moderator-stat"><p>Inscriptions actives</p><strong id="overviewActive">—</strong><small id="overviewFreshness">Chargement des inscriptions</small></article><article class="moderator-stat"><p>Rendez-vous à venir</p><strong id="overviewUpcoming">—</strong><small>Parmi tes inscriptions actives</small></article><article class="moderator-stat"><p>Propositions en attente</p><strong id="overviewPending">—</strong><small>À examiner par la modération</small></article></section><article id="nextTicket" class="overview-next" aria-live="polite"><h3>Tes billets se préparent…</h3></article><!-- =============== INFORMATIONS DU COMPTE =============== -->
             <section class="account-strip" aria-label="Informations du compte">
 
                 <div id="profileAvatar" aria-hidden="true">ET</div>
@@ -182,7 +141,7 @@
                 <div class="section-heading">
                     <div>
                         <span class="section-eyebrow">TON AGENDA</span>
-                        <h2>Mes inscriptions</h2>
+                        <h2>Mes billets. Mes expériences.</h2>
                         <p class="section-description">
                             Retrouve les événements auxquels tu participes
                             et les informations associées à tes inscriptions.
@@ -191,7 +150,7 @@
                 </div>
 
                 <p id="registrationsMessage" class="demo-notice" role="status" aria-live="polite">Chargement des inscriptions...</p>
-                <div class="event-grid" id="registrationsContainer"></div>
+                <button class="ec-button ec-button--secondary" type="button" id="registrationsRefresh">Actualiser mes billets</button><div class="event-grid" id="registrationsContainer"></div>
 
                 <div class="section-action">
                     <a href="#evenements" class="secondary-button">
@@ -203,52 +162,7 @@
             </section>
 
             <!-- =============== FAVORIS =============== -->
-            <section class="dashboard-section" id="favoris">
 
-                <div class="section-heading">
-                    <div>
-                        <span class="section-eyebrow">TA SÉLECTION</span>
-                        <h2>Mes favoris</h2>
-                        <p class="section-description">
-                            Regroupe ici les événements que tu souhaites
-                            retrouver facilement.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Les favoris réels seront chargés ici. -->
-                <div class="event-grid favorites-grid" id="favoritesContainer">
-
-                    <article class="favorite-card favorite-placeholder">
-
-                        <div class="favorite-icon" aria-hidden="true">♡</div>
-
-                        <div class="favorite-content">
-                            <h3>Tes événements préférés</h3>
-
-                            <p>
-                                Les événements que tu ajouteras à tes favoris
-                                apparaîtront ici. Tu pourras les consulter
-                                et les retirer de ta sélection.
-                            </p>
-
-                            <span class="favorite-status">
-                                Fonctionnalité à venir
-                            </span>
-                        </div>
-
-                    </article>
-
-                </div>
-
-                <div class="section-action">
-                    <a href="#evenements" class="secondary-button">
-                        Explorer les événements
-                        <span aria-hidden="true">→</span>
-                    </a>
-                </div>
-
-            </section>
 
             <!-- =============== PROFIL =============== -->
             <section class="dashboard-section" id="profil">
@@ -340,7 +254,7 @@
     <span class="section-eyebrow">VOTRE BILLET PERSONNEL</span>
     <h2 id="registrationQrTitle">Mon QR code</h2>
     <p id="registrationQrEvent"></p>
-    <p id="registrationQrDate"></p>
+    <p id="registrationQrDate"></p><p id="registrationQrLocation"></p><p id="registrationQrMembership" class="ec-badge"></p>
     <p id="registrationQrStatus" role="status" aria-live="polite"></p>
     <img id="registrationQrImage" width="360" height="360" alt="QR code personnel" hidden>
     <p id="registrationQrInstructions">Présentez ce QR code à l'entrée de l'événement.</p>
@@ -349,6 +263,34 @@
         <a id="registrationQrDownload" class="primary-button" hidden>Télécharger le QR code</a>
         <button type="button" id="registrationQrClose" class="secondary-button" autofocus>Fermer</button>
     </div>
+</dialog>
+<dialog id="eventReportDialog" class="reports-dialog" aria-labelledby="eventReportTitle" aria-describedby="eventReportEvent eventReportHint">
+    <form id="eventReportForm">
+        <span class="section-eyebrow">VEILLE DU CAMPUS</span>
+        <h2 id="eventReportTitle">Signaler un événement</h2>
+        <p id="eventReportEvent" class="report-event-title"></p>
+        <p id="eventReportHint">Aidez l'équipe de modération à comprendre le problème. Un seul signalement par événement est nécessaire.</p>
+        <fieldset id="eventReportFields">
+            <legend class="sr-only">Informations du signalement</legend>
+            <label for="eventReportReason">Motif <span class="report-required">obligatoire</span></label>
+            <select id="eventReportReason" required>
+                <option value="">Choisir un motif</option>
+                <option value="INAPPROPRIATE">Contenu inapproprié</option>
+                <option value="MISLEADING">Informations trompeuses</option>
+                <option value="SPAM">Spam</option>
+                <option value="SAFETY">Problème de sécurité</option>
+                <option value="OTHER">Autre</option>
+            </select>
+            <label for="eventReportExplanation">Explication</label>
+            <textarea id="eventReportExplanation" rows="4" maxlength="2000" aria-describedby="eventReportCount" placeholder="Décrivez le problème sans partager de données sensibles."></textarea>
+            <p id="eventReportCount" class="report-hint">0 / 2 000 caractères</p>
+        </fieldset>
+        <p id="eventReportStatus" class="report-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+        <div class="reports-dialog-actions">
+            <button type="button" id="eventReportClose" class="secondary-button">Annuler</button>
+            <button type="submit" id="eventReportSend" class="primary-button">Envoyer le signalement</button>
+        </div>
+    </form>
 </dialog>
 </body>
 </html>

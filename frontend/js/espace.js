@@ -51,7 +51,7 @@ const administrationAction =
 const menuToggle = document.getElementById("menuToggle");
 const headerNavigation = document.getElementById("dashboardNavigation");
 const sidebar = document.getElementById("sidebar");
-const headerBreakpoint = window.matchMedia("(max-width: 1399px)");
+const headerBreakpoint = window.matchMedia("(max-width: 1023px)");
 
 const sidebarOverlay =
     document.getElementById("sidebarOverlay");
@@ -241,7 +241,7 @@ function configurerLiensNavigation() {
 
             if (cible) {
                 cible.scrollIntoView({
-                    behavior: "smooth",
+                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
                     block: "start"
                 });
             }
@@ -345,8 +345,10 @@ async function verifierSession() {
         const response = { status: session.status, ok: session.status === 200 };
 
         if (response.status === 401 || response.status === 403) {
-            localStorage.removeItem("loggedIn");
-            localStorage.removeItem("userEmail");
+            try {
+                localStorage.removeItem("loggedIn");
+                localStorage.removeItem("userEmail");
+            } catch { /* Browser storage is optional. */ }
 
             window.location.replace("connexion.html");
             return;
@@ -408,8 +410,10 @@ async function verifierSession() {
             return;
         }
 
-        localStorage.setItem("loggedIn", "true");
-        localStorage.setItem("userEmail", email);
+        try {
+            localStorage.setItem("loggedIn", "true");
+            localStorage.setItem("userEmail", email);
+        } catch { /* The verified server session remains authoritative. */ }
 
         const nomComplet =
             `${prenom} ${nom}`.trim() || email;
