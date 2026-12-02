@@ -33,8 +33,11 @@ async function setup({ visitor = false, enrolled = false, fail = false, delayed 
         URL, Event, Map, Error, TypeError,
         document: { currentScript: { src: 'http://127.0.0.1:5501/frontend/js/event-registrations.js' },
             getElementById: key => nodes[key], createElement: () => new Element(), dispatchEvent() {} },
-        window: { location: { hostname: '127.0.0.1', assign: url => { destination = url; } }, confirm: () => confirmed },
-        fetch: async (url, options) => {
+        window: {
+            location: { hostname: '127.0.0.1', assign: url => { destination = url; } },
+            confirm: () => confirmed,
+            EventCampusApi: { fetch: async (url, options = {}) => {
+            options = { ...options, credentials: 'include' };
             assert.equal(options.credentials, 'include');
             if (url.endsWith('/auth/me')) return { ok: !visitor, status: visitor ? 401 : 200, json: async () => ({ role: 'USER' }) };
             if (options.method) {
@@ -46,6 +49,7 @@ async function setup({ visitor = false, enrolled = false, fail = false, delayed 
             }
             if (url.endsWith('/availability')) return { ok: true, json: async () => [{ idEvent: 10, capacity: 1, remaining: current ? 0 : 1, open: true }] };
             return { ok: true, json: async () => current ? [{ idRegistration: 20, status: 'REGISTERED', event, cancellable: true }] : [] };
+            } }
         }
     };
     vm.runInNewContext(fs.readFileSync('frontend/js/event-registrations.js', 'utf8'), context);

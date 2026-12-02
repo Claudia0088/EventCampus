@@ -1,7 +1,6 @@
 /* One shared navigation template and one backend-verified session per page. */
 (() => {
     const root = new URL('../', document.currentScript.src);
-    const api = `${location.protocol === 'https:' ? location.origin : 'http://' + location.hostname + ':8080'}/api/auth`;
     const destinations = { USER: 'espace-user.html', MODERATOR: 'espace-moderator.html', ADMIN: 'espace-admin.html' };
     const host = document.getElementById('siteHeader');
     if (!host) return;
@@ -46,7 +45,7 @@
             button.addEventListener('click', async () => {
                 button.disabled = true; message.hidden = true;
                 try {
-                    const response = await fetch(api + '/logout', { method: 'POST', credentials: 'include', headers: { Accept: 'application/json' } });
+                    const response = await window.EventCampusApi.fetch('/auth/logout', { method: 'POST', headers: { Accept: 'application/json' } });
                     if (!response.ok && ![401, 403].includes(response.status)) throw new Error();
                     try { localStorage.removeItem('loggedIn'); localStorage.removeItem('userEmail'); } catch { /* Storage is optional. */ }
                     render(null); location.assign(new URL('index.html', root).href);
@@ -60,7 +59,7 @@
     }
     async function refresh() {
         try {
-            const response = await fetch(api + '/me', { credentials: 'include', cache: 'no-store', headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
+            const response = await window.EventCampusApi.fetch('/auth/me', { cache: 'no-store', headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
             if ([401, 403].includes(response.status)) { render(null); return { status: response.status, user: null }; }
             if (!response.ok) throw new Error();
             const user = await response.json();

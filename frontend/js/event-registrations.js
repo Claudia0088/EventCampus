@@ -1,6 +1,5 @@
 (() => {
     const frontend = new URL('../', document.currentScript.src);
-    const api = `${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8080'}/api`;
     let role = null, mine = [], places = new Map(), ready = false, busy = false;
     const list = document.getElementById('registrationsContainer');
     const notice = document.getElementById('registrationsMessage');
@@ -22,7 +21,7 @@
         if (catalogueNotice) catalogueNotice.textContent = text;
     }
     async function request(path, options = {}) {
-        const response = await fetch(api + path, { ...options, credentials: 'include', headers: { Accept: 'application/json' } });
+        const response = await window.EventCampusApi.fetch(path, { ...options, headers: { Accept: 'application/json' } });
         const data = await response.json().catch(() => ({}));
         if (!response.ok) {
             const error = new Error(data.message || (response.status === 401 || response.status === 403

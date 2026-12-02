@@ -78,8 +78,8 @@
 
     async function load() {
         try {
-            const response = await fetch(`${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8080'}/api/events`, {
-                credentials: 'include', headers: { Accept: 'application/json' }
+            const response = await window.EventCampusApi.fetch('/events', {
+                headers: { Accept: 'application/json' }
             });
             if (response.status === 401 || response.status === 403) {
                 if (loginPrompt) loginPrompt.hidden = false;

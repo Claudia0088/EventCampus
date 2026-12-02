@@ -1,0 +1,291 @@
+/* 13. INSCRIPTIONS */
+
+.registration-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.registration-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+
+    min-width: 0;
+    padding: 22px;
+
+    background: white;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-card);
+
+    box-shadow: var(--shadow-card);
+
+    transition:
+        box-shadow var(--transition),
+        border-color var(--transition);
+}
+
+.registration-card:hover {
+    border-color: #cbdcfb;
+    box-shadow: var(--shadow-hover);
+}
+
+.registration-date-block {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: 68px;
+    min-height: 76px;
+    padding: 9px;
+
+    color: var(--campus-blue-dark);
+    background: var(--campus-blue-pale);
+    border: 1px solid var(--campus-blue-light);
+    border-radius: 14px;
+}
+
+.registration-date-day {
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.registration-date-month {
+    margin-top: 4px;
+    font-size: 11px;
+    font-weight: 750;
+    text-transform: uppercase;
+}
+
+.registration-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.registration-info h3 {
+    margin: 10px 0 6px;
+    font-size: 16px;
+}
+
+.registration-info p {
+    margin-bottom: 0;
+    font-size: 13px;
+}
+
+.registration-ticket {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    width: 75px;
+    min-height: 75px;
+
+    color: #94a3b8;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 13px;
+}
+
+.registration-ticket span {
+    font-size: 25px;
+}
+
+.registration-ticket small {
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.section-action {
+    display: flex;
+    justify-content: flex-start;
+    margin-top: 18px;
+}
+
+/* 14. FAVORIS */
+
+.favorites-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.favorite-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 17px;
+
+    min-width: 0;
+    padding: 23px;
+
+    background: white;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-card);
+
+    box-shadow: var(--shadow-card);
+
+    transition:
+        box-shadow var(--transition),
+        border-color var(--transition);
+}
+
+.favorite-card:hover {
+    border-color: #cbdcfb;
+    box-shadow: var(--shadow-hover);
+}
+
+.favorite-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+
+    width: 48px;
+    height: 48px;
+
+    color: var(--campus-blue);
+    background: var(--campus-blue-pale);
+    border-radius: 14px;
+
+    font-size: 27px;
+}
+
+.favorite-content {
+    min-width: 0;
+}
+
+.favorite-content h3 {
+    margin-bottom: 8px;
+    font-size: 16px;
+}
+
+.favorite-content p {
+    margin-bottom: 13px;
+    font-size: 13px;
+}
+
+.favorite-status {
+    color: var(--text-muted);
+    background: #f1f5f9;
+}
+
+/* 15. INFORMATIONS DU PROFIL */
+
+.role-information {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+
+    padding: 22px 24px;
+
+    background: var(--campus-blue-pale);
+    border: 1px solid var(--campus-blue-light);
+    border-radius: var(--radius-card);
+}
+
+.role-information-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    color: var(--campus-blue);
+    background: white;
+    border-radius: 12px;
+
+    font-size: 20px;
+}
+
+.role-information h3 {
+    margin-bottom: 6px;
+    color: var(--campus-blue-dark);
+    font-size: 16px;
+}
+
+.role-information p {
+    margin-bottom: 0;
+    color: #475569;
+    font-size: 14px;
+}
+
+/* 16. ALERTES */
+
+#dashboardAlert {
+    margin-bottom: 20px;
+}
+
+.alert {
+    padding: 14px 17px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    font-size: 14px;
+}
+
+.alert-success {
+    color: #166534;
+    background: var(--success-light);
+    border-color: #bbf7d0;
+}
+
+.alert-error {
+    color: #991b1b;
+    background: var(--danger-light);
+    border-color: #fecaca;
+}
+
+.alert-info {
+    color: #1e40af;
+    background: var(--campus-blue-pale);
+    border-color: #bfdbfe;
+}
+
+/* 17. PIED DE PAGE */
+
+.dashboard-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    margin-top: 36px;
+    padding-top: 20px;
+
+    border-top: 1px solid var(--border-color);
+}
+
+.dashboard-footer p {
+    margin-bottom: 0;
+    font-size: 12px;
+}
+
+/* 18. OVERLAY DU MENU MOBILE */
+
+#sidebarOverlay,
+.sidebar-overlay {
+    position: fixed;
+    z-index: 900;
+    inset: 0;
+
+    background: rgba(15, 23, 42, 0.45);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition:
+        opacity var(--transition),
+        visibility var(--transition);
+}
+
+#sidebarOverlay.active,
+.sidebar-overlay.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+

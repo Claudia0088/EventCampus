@@ -1,6 +1,3 @@
-const API_BASE_URL =
-    `${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8080'}/api/auth`;
-
 const loginForm = document.getElementById("loginForm");
 const loginMessage = document.getElementById("loginMessage");
 
@@ -36,8 +33,8 @@ if (!loginForm || !loginMessage) {
         loginMessage.textContent = "Connexion en cours...";
 
         try {
-            const response = await fetch(
-                `${API_BASE_URL}/login`,
+            const response = await window.EventCampusApi.fetch(
+                "/auth/login",
                 {
                     method: "POST",
                     credentials: "include",

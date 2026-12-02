@@ -20,13 +20,17 @@ function setup({ failure = false, delayed = false } = {}) {
         Error, TypeError, AbortController,
         URL: { createObjectURL() { created++; return 'blob:private-qr'; }, revokeObjectURL() { revoked++; } },
         document: { getElementById: id => nodes[id], addEventListener: (name, handler) => { handlers[name] = handler; } },
-        window: { location: { hostname: '127.0.0.1' }, EventCampusRegistrations: { canViewQr: () => eligible } },
-        fetch: async (url, options) => {
+        window: {
+            location: { hostname: '127.0.0.1' },
+            EventCampusRegistrations: { canViewQr: () => eligible },
+            EventCampusApi: { fetch: async (url, options = {}) => {
+            options = { ...options, credentials: 'include' };
             assert.ok(url.endsWith('/20/qr-code')); assert.equal(options.method,'POST');
             assert.equal(options.credentials,'include'); assert.equal(options.cache,'no-store');
             if (delayed) await new Promise(resolve => { release = resolve; });
             return { ok: !failure, headers: { get: () => 'image/png' },
                 blob: async () => new Blob(['mock image'],{type:'image/png'}), json: async () => ({message:'Ticket unavailable'}) };
+            } }
         }
     };
     vm.runInNewContext(fs.readFileSync('frontend/js/qr-code.js','utf8'),context);

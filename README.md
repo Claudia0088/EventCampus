@@ -42,3 +42,26 @@ Projet réalisé par une équipe de 3 étudiants.
 
 - `frontend/` : partie interface utilisateur
 - `backend/` : partie serveur et API
+
+## Configuration et lancement
+
+Le profil `dev` conserve les valeurs locales de WAMP (MySQL sur `localhost`,
+utilisateur `root` sans mot de passe par défaut). Utilise-le uniquement en
+développement :
+
+```powershell
+Set-Location backend
+mvn spring-boot:run "-Dspring-boot.run.profiles=dev"
+```
+
+Le profil `prod` ne fournit aucun identifiant de base par défaut. Configure
+`DB_URL`, `DB_USER` et `DB_PASSWORD` dans l'environnement avant de démarrer
+l'application avec `SPRING_PROFILES_ACTIVE=prod`. Le cookie de session y est
+marqué `Secure` : le site doit être servi en HTTPS.
+
+Les pages frontend chargent `js/api.js` comme point d'entrée commun aux appels
+API. Utilise `window.EventCampusApi.fetch(...)` pour conserver les cookies de
+session et transmettre le jeton CSRF sur les requêtes de modification.
+
+`frontend/css/espace.css` reste le point d'entrée des styles d'espace ; il
+importe les modules de base, composants, compte et responsive dans cet ordre.

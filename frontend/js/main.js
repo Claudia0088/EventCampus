@@ -62,8 +62,8 @@
     }
     async function load() {
         try {
-            const response = await fetch(`http://${window.location.hostname}:8080/api/events`, {
-                credentials: 'include', headers: { Accept: 'application/json' }
+            const response = await window.EventCampusApi.fetch('/events', {
+                headers: { Accept: 'application/json' }
             });
             if (!response.ok) throw new Error('Le programme est momentanément indisponible. Réessayez dans quelques instants.');
             const data = await response.json();

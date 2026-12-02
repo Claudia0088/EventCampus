@@ -1,7 +1,7 @@
 (() => {
     const section = document.getElementById('scanner');
     if (!section) return;
-    const api = `${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8080'}/api/check-in`;
+    const api = '/check-in';
     const eventSelect = document.getElementById('scanEvent');
     const status = document.getElementById('scanStatus');
     const result = document.getElementById('scanResult');
@@ -34,8 +34,8 @@
     }
     function reset() { pending = null; result.textContent = ''; stopCamera(); }
     async function request(path, options = {}) {
-        const response = await fetch(api + path, {
-            ...options, credentials: 'include', cache: 'no-store',
+        const response = await window.EventCampusApi.fetch(api + path, {
+            ...options, cache: 'no-store',
             headers: { Accept: 'application/json', ...options.headers }
         });
         const data = await response.json().catch(() => ({}));

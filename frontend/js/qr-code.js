@@ -32,8 +32,8 @@
             status.textContent = 'Préparation de votre QR code…'; dialog.setAttribute('aria-busy', 'true');
             dialog.showModal(); close.focus(); request = new AbortController();
             try {
-                const response = await fetch(`${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8080'}/api/user/registrations/${item.idRegistration}/qr-code`, {
-                    method: 'POST', credentials: 'include', headers: { Accept: 'image/png, application/json' },
+                const response = await window.EventCampusApi.fetch(`/user/registrations/${item.idRegistration}/qr-code`, {
+                    method: 'POST', headers: { Accept: 'image/png, application/json' },
                     cache: 'no-store', signal: request.signal
                 });
                 if (!response.ok) {
