@@ -2,8 +2,6 @@ package com.eventcampus.backend.controller;
 
 import com.eventcampus.backend.service.AdminUserService;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.server.ResponseStatusException;
 import java.security.Principal;
 import java.util.Map;
 
@@ -19,8 +17,5 @@ public class AdminUserController {
     }
     @PatchMapping("/{id}/status") public Map<String,String> status(Principal actor, @PathVariable Integer id, @RequestBody StatusChange request) {
         users.status(actor.getName(), id, request.status()); return Map.of("message", "Statut du compte mis à jour.");
-    }
-    @ExceptionHandler(ResponseStatusException.class) public ResponseEntity<?> error(ResponseStatusException error) {
-        return ResponseEntity.status(error.getStatusCode()).body(Map.of("message", error.getReason()));
     }
 }

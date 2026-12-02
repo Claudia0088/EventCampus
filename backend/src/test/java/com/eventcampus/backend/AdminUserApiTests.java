@@ -47,9 +47,9 @@ class AdminUserApiTests {
     @Test void adminCanUpdateAndOthersAreForbidden() throws Exception {
         for (var kind : List.of("role", "status")) {
             String body = kind.equals("role") ? "{\"role\":\"MODERATOR\"}" : "{\"status\":\"INACTIVE\"}";
-            mvc.perform(patch("/api/admin/users/1/" + kind).session(session("ADMIN")).contentType("application/json").content(body)).andExpect(status().isOk());
-            for (var role : List.of("USER", "MODERATOR")) mvc.perform(patch("/api/admin/users/1/" + kind).session(session(role)).contentType("application/json").content(body)).andExpect(status().isForbidden());
-            mvc.perform(patch("/api/admin/users/1/" + kind).contentType("application/json").content(body)).andExpect(status().isForbidden());
+            mvc.perform(CsrfTestSupport.withCsrf(patch("/api/admin/users/1/" + kind).session(session("ADMIN")).contentType("application/json").content(body))).andExpect(status().isOk());
+            for (var role : List.of("USER", "MODERATOR")) mvc.perform(CsrfTestSupport.withCsrf(patch("/api/admin/users/1/" + kind).session(session(role)).contentType("application/json").content(body))).andExpect(status().isForbidden());
+            mvc.perform(CsrfTestSupport.withCsrf(patch("/api/admin/users/1/" + kind).contentType("application/json").content(body))).andExpect(status().isForbidden());
         }
         verify(users).role("admin@test", 1, "MODERATOR"); verify(users).status("admin@test", 1, "INACTIVE");
     }

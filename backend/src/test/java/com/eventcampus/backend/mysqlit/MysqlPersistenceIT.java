@@ -68,7 +68,7 @@ class MysqlPersistenceIT extends IsolatedMysqlTestBase {
         assertNotEquals(password, loaded.getPassword());
         assertNotNull(authentication.login(request.getEmail(), password));
         assertNull(authentication.login(request.getEmail(), UUID.randomUUID().toString()));
-        assertThrows(IllegalArgumentException.class, () -> accounts.register(request));
+        assertThrows(ResponseStatusException.class, () -> accounts.register(request));
         JdbcTemplate jdbc = new JdbcTemplate(datasource);
         assertThrows(DataIntegrityViolationException.class, () -> jdbc.update(
             "INSERT INTO users(first_name,last_name,email,password,status,id_role) VALUES ('Test','Fictif',?,'fixture','ACTIVE',1)",
@@ -82,6 +82,28 @@ class MysqlPersistenceIT extends IsolatedMysqlTestBase {
         assertEquals(id, register(student,event));
         assertNotEquals(old, token(student,id));
         assertEquals(1, registrations.countByEvent_IdEventAndStatus(event.getIdEvent(), "REGISTERED"));
+    }
+    @Test void concurrentQrRequestsReturnTheSameTicket() throws Exception {
+        User student = student();
+        Event event = event(student, today().plusDays(1), 2);
+        int id = register(student, event);
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        CountDownLatch start = new CountDownLatch(1);
+        try {
+            Callable<String> request = () -> {
+                start.await();
+                return token(student, id);
+            };
+            var first = executor.submit(request);
+            var second = executor.submit(request);
+            start.countDown();
+            assertEquals(first.get(30, TimeUnit.SECONDS), second.get(30, TimeUnit.SECONDS));
+            JdbcTemplate jdbc = new JdbcTemplate(datasource);
+            assertEquals(1, jdbc.queryForObject(
+                    "SELECT COUNT(*) FROM qr_codes WHERE id_registration=?", Integer.class, id));
+        } finally {
+            executor.shutdownNow();
+        }
     }
     @Test void tomorrowQrCanBeDisplayedButNotUsedToday() throws Exception {
         User student = student(); Event event = event(student,today().plusDays(1),2);

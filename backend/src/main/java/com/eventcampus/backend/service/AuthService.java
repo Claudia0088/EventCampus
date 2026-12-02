@@ -4,7 +4,7 @@ package com.eventcampus.backend.service;
 import com.eventcampus.backend.entity.User;
 import com.eventcampus.backend.repository.UserRepository;
 
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,12 +12,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthService {
 
     private final UserRepository userRepository;
-    private final BCryptPasswordEncoder passwordEncoder;
+    private final PasswordEncoder passwordEncoder;
 
-    public AuthService(UserRepository userRepository) {
-
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
-        this.passwordEncoder = new BCryptPasswordEncoder();
+        this.passwordEncoder = passwordEncoder;
     }
 
     // Connexion d'un utilisateur
@@ -37,32 +36,7 @@ public class AuthService {
             return null;
         }
 
-        String storedPassword = user.getPassword();
-
-        boolean passwordMatches;
-
-        // Vérification des mots de passe déjà chiffrés avec BCrypt
-        if (storedPassword.startsWith("$2a$")
-                || storedPassword.startsWith("$2b$")
-                || storedPassword.startsWith("$2y$")) {
-
-            passwordMatches = passwordEncoder.matches(
-                    password,
-                    storedPassword
-            );
-
-        } else {
-            // Compatibilité temporaire avec les anciens mots de passe
-            // enregistrés en clair, puis migration vers BCrypt.
-            passwordMatches = storedPassword.equals(password);
-
-            if (passwordMatches) {
-                user.setPassword(passwordEncoder.encode(password));
-                userRepository.save(user);
-            }
-        }
-
-        if (!passwordMatches) {
+        if (!passwordEncoder.matches(password, user.getPassword())) {
             return null;
         }
 

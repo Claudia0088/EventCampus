@@ -6,8 +6,6 @@ import org.junit.jupiter.api.*;
 import org.springframework.web.server.ResponseStatusException;
 import java.time.*;
 import java.util.*;
-import java.util.concurrent.*;
-import java.util.function.Supplier;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -15,9 +13,8 @@ class RegistrationServiceTests {
     RegistrationRepository registrations = mock(RegistrationRepository.class);
     EventRepository events = mock(EventRepository.class);
     UserRepository users = mock(UserRepository.class);
-    RegistrationWriteLock lock = mock(RegistrationWriteLock.class);
     QrCodeRepository codes = mock(QrCodeRepository.class);
-    RegistrationService service = new RegistrationService(registrations, events, users, lock, codes);
+    RegistrationService service = new RegistrationService(registrations, events, users, codes);
     Map<Integer,Registration> rows = new HashMap<>();
     Event event; User first, second;
     @BeforeEach void setup() {
@@ -29,13 +26,12 @@ class RegistrationServiceTests {
         event = new Event(); event.setIdEvent(10); event.setTitle("Event"); event.setCreator(first); event.setCategory(category);
         event.setStatus("PUBLIE"); event.setCapacity(1); event.setEventDate(LocalDate.now().plusDays(5)); event.setEventTime(LocalTime.NOON);
         when(events.findById(10)).thenReturn(Optional.of(event));
+        when(events.findByIdForUpdate(anyInt())).thenAnswer(call -> events.findById(call.getArgument(0)));
         when(registrations.countByEvent_IdEventAndStatus(10,"REGISTERED")).thenAnswer(call -> rows.values().stream().filter(r -> "REGISTERED".equals(r.getStatus())).count());
         when(registrations.findByUser_IdUserAndEvent_IdEvent(anyInt(),eq(10))).thenAnswer(call -> Optional.ofNullable(rows.get(call.getArgument(0))));
         when(registrations.findById(anyInt())).thenAnswer(call -> rows.values().stream().filter(r -> r.getIdRegistration().equals(call.getArgument(0))).findFirst());
         when(registrations.findByUser_IdUserOrderByRegisteredAtDesc(anyInt())).thenAnswer(call -> rows.values().stream().filter(r -> r.getUser().getIdUser().equals(call.getArgument(0))).toList());
         when(registrations.saveAndFlush(any())).thenAnswer(call -> { Registration r = call.getArgument(0); r.setIdRegistration(r.getUser().getIdUser()); rows.put(r.getUser().getIdUser(),r); return r; });
-        Object monitor = new Object();
-        when(lock.execute(eq(10),any())).thenAnswer(call -> { synchronized(monitor) { return ((Supplier<?>)call.getArgument(1)).get(); } });
     }
     @Test void registrationAndCancellationReleasePlaceAndPreserveRow() {
         service.register("first@test",10); assertEquals("REGISTERED",rows.get(1).getStatus());
@@ -59,19 +55,10 @@ class RegistrationServiceTests {
     }
     @Test void rejectsDisabledMissingUnpublishedAndPastEvents() {
         first.setStatus("INACTIVE"); assertThrows(ResponseStatusException.class,()->service.register("first@test",10)); first.setStatus("ACTIVE");
-        when(lock.execute(eq(999),any())).thenAnswer(c -> ((Supplier<?>)c.getArgument(1)).get());
+        when(events.findByIdForUpdate(999)).thenReturn(Optional.empty());
         assertThrows(ResponseStatusException.class,()->service.register("first@test",999));
         for(var status:List.of("EN_ATTENTE","REFUSE")) { event.setStatus(status); assertThrows(ResponseStatusException.class,()->service.register("first@test",10)); }
         event.setStatus("PUBLIE"); event.setEventDate(LocalDate.now().minusDays(1)); assertThrows(ResponseStatusException.class,()->service.register("first@test",10));
         verify(registrations,never()).saveAndFlush(any());
-    }
-    @Test void twoStudentsCompeteForLastPlaceOnlyOneSucceeds() throws Exception {
-        var start=new CountDownLatch(1); var pool=Executors.newFixedThreadPool(2);
-        try {
-            var results=new ArrayList<Future<Boolean>>();
-            for(var email:List.of("first@test","second@test")) results.add(pool.submit(()->{start.await();try{service.register(email,10);return true;}catch(ResponseStatusException error){return false;}}));
-            start.countDown(); int succeeded=0; for(var result:results) if(result.get(5,TimeUnit.SECONDS))succeeded++;
-            assertEquals(1,succeeded); assertEquals(1,rows.size());
-        } finally { pool.shutdownNow(); }
     }
 }

@@ -13,8 +13,12 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -39,9 +43,13 @@ public class SecurityConfig {
             .addFilterBefore(new AccountSessionFilter(accounts), org.springframework.security.web.access.intercept.AuthorizationFilter.class)
             .cors(Customizer.withDefaults())
 
-            // Configuration temporaire pour les tests locaux.
-            // À revoir avant tout déploiement en production.
-            .csrf(csrf -> csrf.disable())
+            .csrf(csrf -> csrf
+                .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
+                .ignoringRequestMatchers(
+                    "/api/auth/login",
+                    "/api/auth/register"
+                ))
 
             .securityContext(context -> context
                 .securityContextRepository(securityContextRepository)
@@ -59,9 +67,9 @@ public class SecurityConfig {
                 .requestMatchers(
                     HttpMethod.POST,
                     "/api/auth/login",
-                    "/api/auth/register",
-                    "/api/register/register"
+                    "/api/auth/register"
                 ).permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/auth/csrf").permitAll()
                 .requestMatchers(
                     "/api/auth/me",
                     "/api/auth/logout"
@@ -138,7 +146,8 @@ public class SecurityConfig {
         configuration.setAllowedHeaders(List.of(
             "Content-Type",
             "Accept",
-            "X-EventCampus-Scan"
+            "X-EventCampus-Scan",
+            "X-XSRF-TOKEN"
         ));
 
         configuration.setAllowCredentials(true);
@@ -149,5 +158,10 @@ public class SecurityConfig {
         source.registerCorsConfiguration("/**", configuration);
 
         return source;
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 }

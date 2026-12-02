@@ -4,9 +4,18 @@ import com.eventcampus.backend.entity.Event;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import jakarta.persistence.LockModeType;
 import java.util.List;
+import java.util.Optional;
 
 public interface EventRepository extends JpaRepository<Event, Integer> {
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select e from Event e where e.idEvent = :id")
+    Optional<Event> findByIdForUpdate(@Param("id") Integer id);
+
     long countByCategory_IdCategory(Integer idCategory);
     @EntityGraph(attributePaths = {"category", "creator"})
     List<Event> findAllBy(Sort sort);
@@ -30,7 +39,7 @@ public interface EventRepository extends JpaRepository<Event, Integer> {
     @EntityGraph(attributePaths = {"category", "creator"})
     List<Event> findAllByStatus(String status, Sort sort);
 
-    // One conditional statement also works with the existing MyISAM tables.
+    // A conditional update keeps concurrent moderation decisions single-winner.
     @org.springframework.data.jpa.repository.Modifying(clearAutomatically = true, flushAutomatically = true)
     @org.springframework.data.jpa.repository.Query(value = """
             UPDATE events SET status = :status, updated_at = CURRENT_TIMESTAMP

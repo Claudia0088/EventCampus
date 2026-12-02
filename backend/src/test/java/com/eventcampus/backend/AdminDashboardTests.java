@@ -30,22 +30,26 @@ class AdminDashboardTests extends IsolatedMysqlTestBase {
     @Autowired UserRepository users;
     @Autowired CategoryRepository categories;
     @Autowired EventRepository events;
-    @Autowired com.eventcampus.backend.repository.AdminAccountLock accountLock;
-    @Autowired com.eventcampus.backend.repository.CategoryWriteLock categoryLock;
-    @Autowired com.eventcampus.backend.repository.RegistrationWriteLock registrationLock;
-    @Test void registrationLockSerializesSameEventWithoutWritingData() throws Exception {
-        assertSerializes(work -> registrationLock.execute(2147483647, work));
+    @Autowired RoleRepository roles;
+    @Autowired org.springframework.transaction.PlatformTransactionManager transactionManager;
+    @Test void adminRoleRowLockSerializesConcurrentTransactions() throws Exception {
+        assertSerializes(work -> new org.springframework.transaction.support.TransactionTemplate(transactionManager)
+                .execute(status -> {
+                    roles.findByNameForUpdate("ADMIN").orElseThrow();
+                    return work.get();
+                }));
     }
 
-    @Test void mysqlLockSerializesConcurrentTransactionsWithoutChangingData() throws Exception {
-        assertSerializes(work -> accountLock.execute(work));
+    @Test void categoryRowLockSerializesConcurrentTransactions() throws Exception {
+        assertSerializes(work -> new org.springframework.transaction.support.TransactionTemplate(transactionManager)
+                .execute(status -> {
+                    categories.findByIdForUpdate(1).orElseThrow();
+                    return work.get();
+                }));
     }
 
-    @Test void categoryLockSerializesWritersWithoutChangingData() throws Exception {
-        assertSerializes(work -> categoryLock.execute(work));
-    }
-
-    private void assertSerializes(java.util.function.Function<java.util.function.Supplier<String>, String> locked) throws Exception {
+    private void assertSerializes(java.util.function.Function<java.util.function.Supplier<String>, String> locked)
+            throws Exception {
         var entered = new java.util.concurrent.CountDownLatch(1);
         var release = new java.util.concurrent.CountDownLatch(1);
         var secondStarted = new java.util.concurrent.CountDownLatch(1);
@@ -53,19 +57,31 @@ class AdminDashboardTests extends IsolatedMysqlTestBase {
         try {
             var first = executor.submit(() -> locked.apply(() -> {
                 entered.countDown();
-                try { if (!release.await(5, java.util.concurrent.TimeUnit.SECONDS)) throw new IllegalStateException(); }
-                catch (InterruptedException error) { throw new IllegalStateException(error); }
+                try {
+                    if (!release.await(5, java.util.concurrent.TimeUnit.SECONDS)) {
+                        throw new IllegalStateException("Timed out waiting to release the first transaction.");
+                    }
+                } catch (InterruptedException error) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException(error);
+                }
                 return "first";
             }));
             org.junit.jupiter.api.Assertions.assertTrue(entered.await(5, java.util.concurrent.TimeUnit.SECONDS));
-            var second = executor.submit(() -> { secondStarted.countDown(); return locked.apply(() -> "second"); });
+            var second = executor.submit(() -> {
+                secondStarted.countDown();
+                return locked.apply(() -> "second");
+            });
             org.junit.jupiter.api.Assertions.assertTrue(secondStarted.await(5, java.util.concurrent.TimeUnit.SECONDS));
             org.junit.jupiter.api.Assertions.assertThrows(java.util.concurrent.TimeoutException.class,
                     () -> second.get(150, java.util.concurrent.TimeUnit.MILLISECONDS));
             release.countDown();
             org.junit.jupiter.api.Assertions.assertEquals("first", first.get(5, java.util.concurrent.TimeUnit.SECONDS));
             org.junit.jupiter.api.Assertions.assertEquals("second", second.get(5, java.util.concurrent.TimeUnit.SECONDS));
-        } finally { release.countDown(); executor.shutdownNow(); }
+        } finally {
+            release.countDown();
+            executor.shutdownNow();
+        }
     }
     MockMvc mvc;
     @BeforeEach void setup() { mvc = MockMvcBuilders.webAppContextSetup(context).addFilters(security).build(); }
@@ -102,6 +118,6 @@ class AdminDashboardTests extends IsolatedMysqlTestBase {
         for (var role : List.of("USER", "MODERATOR")) {
             mvc.perform(get("/api/admin/dashboard").session(session(role))).andExpect(status().isForbidden());
         }
-        mvc.perform(post("/api/admin/dashboard").session(session("ADMIN"))).andExpect(status().isMethodNotAllowed());
+        mvc.perform(CsrfTestSupport.withCsrf(post("/api/admin/dashboard").session(session("ADMIN")))).andExpect(status().isMethodNotAllowed());
     }
 }

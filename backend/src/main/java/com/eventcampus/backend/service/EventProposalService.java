@@ -21,15 +21,13 @@ public class EventProposalService {
     private final UserRepository users;
     private final CategoryRepository categories;
     private final EntityManager entityManager;
-    private final CategoryWriteLock categoryLock;
 
     public EventProposalService(EventRepository events, UserRepository users,
-            CategoryRepository categories, EntityManager entityManager, CategoryWriteLock categoryLock) {
+            CategoryRepository categories, EntityManager entityManager) {
         this.events = events;
         this.users = users;
         this.categories = categories;
         this.entityManager = entityManager;
-        this.categoryLock = categoryLock;
     }
 
     private User creator(String email) {
@@ -41,13 +39,10 @@ public class EventProposalService {
         return user;
     }
 
+    @Transactional
     public EventResponse propose(String email, EventProposalRequest request) {
-        return categoryLock.execute(() -> proposeLocked(email, request));
-    }
-
-    private EventResponse proposeLocked(String email, EventProposalRequest request) {
         var user = creator(email);
-        var category = categories.findById(request.idCategory()).orElseThrow(() ->
+        var category = categories.findByIdForUpdate(request.idCategory()).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.BAD_REQUEST, "Catégorie inconnue."));
         if (!LocalDateTime.of(request.eventDate(), request.eventTime())
                 .isAfter(LocalDateTime.now(ZoneId.of("Europe/Paris")))) {

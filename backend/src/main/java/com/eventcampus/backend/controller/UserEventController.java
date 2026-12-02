@@ -14,17 +14,6 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/user/events")
 public class UserEventController {
-    @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
-    public ResponseEntity<?> businessError(org.springframework.web.server.ResponseStatusException error) {
-        return ResponseEntity.status(error.getStatusCode()).body(Map.of("message", error.getReason()));
-    }
-
-    @ExceptionHandler({org.springframework.web.bind.MethodArgumentNotValidException.class,
-            org.springframework.http.converter.HttpMessageNotReadableException.class})
-    public ResponseEntity<?> invalidRequest(Exception error) {
-        return ResponseEntity.badRequest().body(Map.of("message",
-                "Données invalides. Vérifie les champs, leurs longueurs, la capacité et la date."));
-    }
     private final EventProposalService proposals;
     private final CategoryRepository categories;
 

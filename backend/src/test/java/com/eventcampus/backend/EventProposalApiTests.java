@@ -59,25 +59,25 @@ class EventProposalApiTests {
     @Test void userCanCreateUsingSessionIdentity() throws Exception {
         when(service.propose(eq("student@test"), any())).thenReturn(new EventResponse(
                 10,"Test","Description",null,null,null,"Salle",30,"EN_ATTENTE",null,null,42,4,"Formation"));
-        mvc.perform(post("/api/user/events").session(session("USER")).contentType("application/json").content(valid))
+        mvc.perform(CsrfTestSupport.withCsrf(post("/api/user/events").session(session("USER")).contentType("application/json").content(valid)))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.event.status").value("EN_ATTENTE"))
                 .andExpect(jsonPath("$.event.idCreator").value(42));
         verify(service).propose(eq("student@test"), any(EventProposalRequest.class));
     }
     @Test void otherRolesAndAnonymousAreDenied() throws Exception {
         for (var role : List.of("MODERATOR", "ADMIN")) {
-            mvc.perform(post("/api/user/events").session(session(role)).contentType("application/json").content(valid))
+            mvc.perform(CsrfTestSupport.withCsrf(post("/api/user/events").session(session(role)).contentType("application/json").content(valid)))
                     .andExpect(status().isForbidden());
             mvc.perform(get("/api/user/events/mine").session(session(role))).andExpect(status().isForbidden());
         }
-        mvc.perform(post("/api/user/events").contentType("application/json").content(valid)).andExpect(status().isForbidden());
+        mvc.perform(CsrfTestSupport.withCsrf(post("/api/user/events").contentType("application/json").content(valid))).andExpect(status().isForbidden());
         verifyNoInteractions(service);
     }
     @Test void invalidDataNeverReachesService() throws Exception {
         for (var invalid : List.of("{}", valid.replace("\"capacity\":30", "\"capacity\":0"),
                 valid.replace("\"title\":\"Test\"", "\"title\":\"   \""),
                 valid.replace("2099-11-16", "2020-01-01"), valid.replace("14:00:00", "25:00:00"))) {
-            mvc.perform(post("/api/user/events").session(session("USER")).contentType("application/json").content(invalid))
+            mvc.perform(CsrfTestSupport.withCsrf(post("/api/user/events").session(session("USER")).contentType("application/json").content(invalid)))
                     .andExpect(status().isBadRequest());
         }
         verifyNoInteractions(service);

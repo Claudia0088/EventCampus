@@ -19,12 +19,7 @@ class EventProposalServiceTests {
     private final UserRepository users = mock(UserRepository.class);
     private final CategoryRepository categories = mock(CategoryRepository.class);
     private final EntityManager em = mock(EntityManager.class);
-    private final CategoryWriteLock categoryLock = mock(CategoryWriteLock.class);
-    private final EventProposalService service = new EventProposalService(events, users, categories, em, categoryLock);
-    @org.junit.jupiter.api.BeforeEach
-    void setupCategoryLock() {
-        when(categoryLock.execute(any())).thenAnswer(call -> ((java.util.function.Supplier<?>) call.getArgument(0)).get());
-    }
+    private final EventProposalService service = new EventProposalService(events, users, categories, em);
     private EventProposalRequest request(Integer category, LocalDate date) {
         return new EventProposalRequest(" Test ", " Description ", date, LocalTime.NOON, " Salle ", 30, category);
     }
@@ -37,7 +32,7 @@ class EventProposalServiceTests {
     void creatorComesFromSessionAndStatusIsAlwaysPending() {
         user("student@test", 42);
         var category = new Category(); category.setIdCategory(4); category.setName("Formation");
-        when(categories.findById(4)).thenReturn(Optional.of(category));
+        when(categories.findByIdForUpdate(4)).thenReturn(Optional.of(category));
         var response = service.propose("student@test", request(4, LocalDate.now().plusDays(2)));
         var saved = ArgumentCaptor.forClass(Event.class);
         verify(events).saveAndFlush(saved.capture());
@@ -51,9 +46,9 @@ class EventProposalServiceTests {
     @Test
     void rejectsMissingCategoryAndPastTimeWithoutWriting() {
         user("student@test", 42);
-        when(categories.findById(4)).thenReturn(Optional.empty());
+        when(categories.findByIdForUpdate(4)).thenReturn(Optional.empty());
         assertThrows(ResponseStatusException.class, () -> service.propose("student@test", request(4, LocalDate.now().plusDays(2))));
-        when(categories.findById(4)).thenReturn(Optional.of(new Category()));
+        when(categories.findByIdForUpdate(4)).thenReturn(Optional.of(new Category()));
         assertThrows(ResponseStatusException.class, () -> service.propose("student@test", request(4, LocalDate.now().minusDays(1))));
         verify(events, never()).saveAndFlush(any());
     }

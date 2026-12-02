@@ -46,27 +46,27 @@ class AdminCategoryApiTests {
         var item = new AdminCategoryService.Item(20, "Name", "Description");
         when(categories.create(any())).thenReturn(item); when(categories.update(eq(20), any())).thenReturn(item);
         when(categories.deletionCheck(20)).thenReturn(new AdminCategoryService.DeletionCheck(20, true, 0, "OK"));
-        mvc.perform(post("/api/admin/categories").session(session("ADMIN")).contentType("application/json").content("{\"name\":\"Name\"}"))
+        mvc.perform(CsrfTestSupport.withCsrf(post("/api/admin/categories").session(session("ADMIN")).contentType("application/json").content("{\"name\":\"Name\"}")))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.category.idCategory").value(20));
-        mvc.perform(patch("/api/admin/categories/20").session(session("ADMIN")).contentType("application/json").content("{\"name\":\"Name\"}"))
+        mvc.perform(CsrfTestSupport.withCsrf(patch("/api/admin/categories/20").session(session("ADMIN")).contentType("application/json").content("{\"name\":\"Name\"}")))
                 .andExpect(status().isOk());
         mvc.perform(get("/api/admin/categories/20/deletion-check").session(session("ADMIN"))).andExpect(jsonPath("$.deletable").value(true));
-        mvc.perform(delete("/api/admin/categories/20").session(session("ADMIN"))).andExpect(status().isOk());
+        mvc.perform(CsrfTestSupport.withCsrf(delete("/api/admin/categories/20").session(session("ADMIN")))).andExpect(status().isOk());
         verify(categories).delete(20);
     }
     @Test void allNonAdminsAreForbidden() throws Exception {
         for (var role : List.of("USER", "MODERATOR", "ANONYMOUS")) {
             var session = role.equals("ANONYMOUS") ? new MockHttpSession() : session(role);
-            mvc.perform(post("/api/admin/categories").session(session).contentType("application/json").content("{}" )).andExpect(status().isForbidden());
-            mvc.perform(patch("/api/admin/categories/1").session(session).contentType("application/json").content("{}" )).andExpect(status().isForbidden());
-            mvc.perform(delete("/api/admin/categories/1").session(session)).andExpect(status().isForbidden());
+            mvc.perform(CsrfTestSupport.withCsrf(post("/api/admin/categories").session(session).contentType("application/json").content("{}" ))).andExpect(status().isForbidden());
+            mvc.perform(CsrfTestSupport.withCsrf(patch("/api/admin/categories/1").session(session).contentType("application/json").content("{}" ))).andExpect(status().isForbidden());
+            mvc.perform(CsrfTestSupport.withCsrf(delete("/api/admin/categories/1").session(session))).andExpect(status().isForbidden());
             mvc.perform(get("/api/admin/categories/1/deletion-check").session(session)).andExpect(status().isForbidden());
         }
         verifyNoInteractions(categories);
     }
     @Test void businessConflictIsReturnedClearly() throws Exception {
         doThrow(new ResponseStatusException(HttpStatus.CONFLICT, "Catégorie utilisée")).when(categories).delete(1);
-        mvc.perform(delete("/api/admin/categories/1").session(session("ADMIN")))
+        mvc.perform(CsrfTestSupport.withCsrf(delete("/api/admin/categories/1").session(session("ADMIN"))))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.message").value("Catégorie utilisée"));
     }
 }

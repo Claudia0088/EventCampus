@@ -6,25 +6,23 @@ import com.eventcampus.backend.service.AdminCategoryService;
 import org.junit.jupiter.api.*;
 import org.springframework.web.server.ResponseStatusException;
 import java.util.*;
-import java.util.function.Supplier;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class AdminCategoryServiceTests {
     CategoryRepository categories = mock(CategoryRepository.class);
     EventRepository events = mock(EventRepository.class);
-    CategoryWriteLock lock = mock(CategoryWriteLock.class);
-    AdminCategoryService service = new AdminCategoryService(categories, events, lock);
+    AdminCategoryService service = new AdminCategoryService(categories, events);
     Category category(int id, String name) { var c = new Category(); c.setIdCategory(id); c.setName(name); return c; }
     @BeforeEach void setup() {
-        when(lock.execute(any())).thenAnswer(call -> ((Supplier<?>)call.getArgument(0)).get());
         when(categories.saveAndFlush(any())).thenAnswer(call -> call.getArgument(0));
+        when(categories.findByIdForUpdate(anyInt())).thenAnswer(call -> categories.findById(call.getArgument(0)));
     }
     @Test void createsNormalizedCategory() {
         when(categories.findAll()).thenReturn(List.of(category(1, "Sport")));
         var result = service.create(new AdminCategoryService.Input("  Vie\t du   campus ", " Description "));
         assertEquals("Vie du campus", result.name()); assertEquals("Description", result.description());
-        verify(lock).execute(any()); verify(categories).saveAndFlush(any()); verifyNoInteractions(events);
+        verify(categories).saveAndFlush(any()); verifyNoInteractions(events);
     }
     @Test void rejectsCreationAndUpdateDuplicatesIgnoringCaseAndWhitespace() {
         var existing = category(1, " Vie  du campus "); var other = category(2, "Sport");

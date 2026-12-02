@@ -27,7 +27,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class EventModerationTests {
     @org.springframework.test.context.bean.override.mockito.MockitoBean com.eventcampus.backend.repository.CategoryRepository categoryRepository;
     @MockitoBean jakarta.persistence.EntityManager entityManager;
-    @MockitoBean CategoryWriteLock categoryWriteLock;
     @org.junit.jupiter.api.BeforeEach
     void verifyNoDatabaseOrServerKeyComponents() {
         org.junit.jupiter.api.Assertions.assertTrue(context.getBeansOfType(javax.sql.DataSource.class).isEmpty());
@@ -104,11 +103,11 @@ class EventModerationTests {
     }
 
     @Test void approvePublishesOnceAndRemainsInMine() throws Exception {
-        mvc.perform(patch("/api/moderator/events/10/approve").session(session("MODERATOR")))
+        mvc.perform(CsrfTestSupport.withCsrf(patch("/api/moderator/events/10/approve").session(session("MODERATOR"))))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("PUBLIE"));
-        mvc.perform(patch("/api/moderator/events/10/reject").session(session("MODERATOR")))
+        mvc.perform(CsrfTestSupport.withCsrf(patch("/api/moderator/events/10/reject").session(session("MODERATOR"))))
                 .andExpect(status().isConflict());
-        mvc.perform(patch("/api/moderator/events/10/approve").session(session("MODERATOR")))
+        mvc.perform(CsrfTestSupport.withCsrf(patch("/api/moderator/events/10/approve").session(session("MODERATOR"))))
                 .andExpect(status().isConflict());
         mvc.perform(get("/api/events").session(session("USER")))
                 .andExpect(jsonPath("$[0].status").value("PUBLIE"));
@@ -119,9 +118,9 @@ class EventModerationTests {
     }
 
     @Test void rejectionStaysPrivateAndRemainsInMine() throws Exception {
-        mvc.perform(patch("/api/moderator/events/10/reject").session(session("MODERATOR")))
+        mvc.perform(CsrfTestSupport.withCsrf(patch("/api/moderator/events/10/reject").session(session("MODERATOR"))))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("REFUSE"));
-        mvc.perform(patch("/api/moderator/events/10/reject").session(session("MODERATOR")))
+        mvc.perform(CsrfTestSupport.withCsrf(patch("/api/moderator/events/10/reject").session(session("MODERATOR"))))
                 .andExpect(status().isConflict());
         mvc.perform(get("/api/events").session(session("USER"))).andExpect(content().json("[]"));
         mvc.perform(get("/api/user/events/mine").session(session("USER")))
@@ -129,10 +128,10 @@ class EventModerationTests {
     }
 
     @Test void missingAndInvalidIdsHaveClearErrors() throws Exception {
-        mvc.perform(patch("/api/moderator/events/999/approve").session(session("MODERATOR")))
+        mvc.perform(CsrfTestSupport.withCsrf(patch("/api/moderator/events/999/approve").session(session("MODERATOR"))))
                 .andExpect(status().isNotFound()).andExpect(jsonPath("$.message").exists());
         for (var id : List.of("0", "abc")) {
-            mvc.perform(patch("/api/moderator/events/" + id + "/reject").session(session("MODERATOR")))
+            mvc.perform(CsrfTestSupport.withCsrf(patch("/api/moderator/events/" + id + "/reject").session(session("MODERATOR"))))
                     .andExpect(status().isBadRequest());
         }
     }
@@ -141,13 +140,13 @@ class EventModerationTests {
         for (var role : List.of("USER", "ADMIN")) {
             mvc.perform(get("/api/moderator/events/pending").session(session(role))).andExpect(status().isForbidden());
             for (var action : List.of("approve", "reject")) {
-                mvc.perform(patch("/api/moderator/events/10/" + action).session(session(role)))
+                mvc.perform(CsrfTestSupport.withCsrf(patch("/api/moderator/events/10/" + action).session(session(role))))
                         .andExpect(status().isForbidden());
             }
         }
         mvc.perform(get("/api/moderator/events/pending")).andExpect(status().isForbidden());
         for (var action : List.of("approve", "reject")) {
-            mvc.perform(patch("/api/moderator/events/10/" + action)).andExpect(status().isForbidden());
+            mvc.perform(CsrfTestSupport.withCsrf(patch("/api/moderator/events/10/" + action))).andExpect(status().isForbidden());
         }
         verifyNoInteractions(events);
     }

@@ -14,10 +14,9 @@ public class RegistrationService {
     private final RegistrationRepository registrations;
     private final EventRepository events;
     private final UserRepository users;
-    private final RegistrationWriteLock lock;
     private final QrCodeRepository codes;
-    public RegistrationService(RegistrationRepository registrations, EventRepository events, UserRepository users, RegistrationWriteLock lock, QrCodeRepository codes) {
-        this.registrations = registrations; this.events = events; this.users = users; this.lock = lock;
+    public RegistrationService(RegistrationRepository registrations, EventRepository events, UserRepository users, QrCodeRepository codes) {
+        this.registrations = registrations; this.events = events; this.users = users;
         this.codes = codes;
     }
     public record Availability(Integer idEvent, int capacity, long remaining, boolean open) {}
@@ -35,6 +34,10 @@ public class RegistrationService {
         if (id == null || id <= 0) throw error(HttpStatus.BAD_REQUEST, "Identifiant invalide.");
         return events.findById(id).orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Événement introuvable."));
     }
+    private Event eventForUpdate(Integer id) {
+        if (id == null || id <= 0) throw error(HttpStatus.BAD_REQUEST, "Identifiant invalide.");
+        return events.findByIdForUpdate(id).orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Événement introuvable."));
+    }
     private Availability availability(Event event) {
         long used = registrations.countByEvent_IdEventAndStatus(event.getIdEvent(), "REGISTERED");
         long remaining = Math.max(0, event.getCapacity() - used);
@@ -50,20 +53,19 @@ public class RegistrationService {
         return events.findByStatus("PUBLIE", org.springframework.data.domain.Sort.by("idEvent")).stream()
                 .filter(e -> "PUBLIE".equals(e.getStatus())).map(this::availability).toList();
     }
+    @Transactional
     public void register(String email, Integer id) {
         if (id == null || id <= 0) throw error(HttpStatus.BAD_REQUEST, "Identifiant invalide.");
-        lock.execute(id, () -> {
-            var user = user(email); var event = event(id);
-            if (!"PUBLIE".equals(event.getStatus()) || !future(event)) throw error(HttpStatus.CONFLICT, "Les inscriptions à cet événement sont fermées.");
-            var previous = registrations.findByUser_IdUserAndEvent_IdEvent(user.getIdUser(), id).orElse(null);
-            if (previous != null && !"CANCELLED".equals(previous.getStatus())) throw error(HttpStatus.CONFLICT, "Vous êtes déjà inscrit à cet événement.");
-            if (availability(event).remaining() == 0) throw error(HttpStatus.CONFLICT, "Cet événement est complet.");
-            var registration = previous == null ? new Registration() : previous;
-            // Revoke before reactivation: on MyISAM a later failed write cannot revive an old token.
-            if (previous != null) codes.revoke(previous.getIdRegistration());
-            registration.setUser(user); registration.setEvent(event); registration.setStatus("REGISTERED"); registration.setRegisteredAt(now());
-            registrations.saveAndFlush(registration); return null;
-        });
+        var event = eventForUpdate(id);
+        var user = user(email);
+        if (!"PUBLIE".equals(event.getStatus()) || !future(event)) throw error(HttpStatus.CONFLICT, "Les inscriptions à cet événement sont fermées.");
+        var previous = registrations.findByUser_IdUserAndEvent_IdEvent(user.getIdUser(), id).orElse(null);
+        if (previous != null && !"CANCELLED".equals(previous.getStatus())) throw error(HttpStatus.CONFLICT, "Vous êtes déjà inscrit à cet événement.");
+        if (availability(event).remaining() == 0) throw error(HttpStatus.CONFLICT, "Cet événement est complet.");
+        var registration = previous == null ? new Registration() : previous;
+        if (previous != null) codes.revoke(previous.getIdRegistration());
+        registration.setUser(user); registration.setEvent(event); registration.setStatus("REGISTERED"); registration.setRegisteredAt(now());
+        registrations.saveAndFlush(registration);
     }
     @Transactional(readOnly = true)
     public List<Item> mine(String email) {
@@ -71,18 +73,16 @@ public class RegistrationService {
                 .map(r -> new Item(r.getIdRegistration(), r.getStatus(), r.getRegisteredAt(), EventResponse.from(r.getEvent()),
                         "REGISTERED".equals(r.getStatus()) && future(r.getEvent()), canViewQr(r))).toList();
     }
+    @Transactional
     public void cancel(String email, Integer id) {
         if (id == null || id <= 0) throw error(HttpStatus.BAD_REQUEST, "Identifiant invalide.");
-        // First lookup supplies only the lock key. Ownership and state are rechecked under the lock.
         var initial = registrations.findById(id).orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Inscription introuvable."));
-        lock.execute(initial.getEvent().getIdEvent(), () -> {
-            var user = user(email);
-            var registration = registrations.findById(id).orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Inscription introuvable."));
-            if (!registration.getUser().getIdUser().equals(user.getIdUser())) throw error(HttpStatus.NOT_FOUND, "Inscription introuvable.");
-            if (!"REGISTERED".equals(registration.getStatus()) || !future(registration.getEvent())) throw error(HttpStatus.CONFLICT, "Annulation non autorisée ou déjà effectuée.");
-            // Fail safe: revoke first. If cancellation then fails, no old QR becomes valid again.
-            codes.revoke(id);
-            registration.setStatus("CANCELLED"); registrations.saveAndFlush(registration); return null;
-        });
+        eventForUpdate(initial.getEvent().getIdEvent());
+        var user = user(email);
+        var registration = registrations.findById(id).orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Inscription introuvable."));
+        if (!registration.getUser().getIdUser().equals(user.getIdUser())) throw error(HttpStatus.NOT_FOUND, "Inscription introuvable.");
+        if (!"REGISTERED".equals(registration.getStatus()) || !future(registration.getEvent())) throw error(HttpStatus.CONFLICT, "Annulation non autorisée ou déjà effectuée.");
+        codes.revoke(id);
+        registration.setStatus("CANCELLED"); registrations.saveAndFlush(registration);
     }
 }

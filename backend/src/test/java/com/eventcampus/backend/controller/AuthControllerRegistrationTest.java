@@ -15,6 +15,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.any;
@@ -25,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(AuthController.class)
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, com.eventcampus.backend.config.ApiExceptionHandler.class})
 @ImportAutoConfiguration({
         SecurityAutoConfiguration.class,
         ServletWebSecurityAutoConfiguration.class,
@@ -121,7 +123,8 @@ class AuthControllerRegistrationTest {
     @Test
     void registerReturnsConflictWhenEmailAlreadyExists() throws Exception {
         when(registerService.register(any()))
-                .thenThrow(new IllegalArgumentException("duplicate"));
+                .thenThrow(new ResponseStatusException(
+                        HttpStatus.CONFLICT, "Cette adresse e-mail est déjà utilisée."));
 
         mockMvc.perform(post("/api/auth/register")
                         .contentType("application/json")
@@ -156,7 +159,7 @@ class AuthControllerRegistrationTest {
                                 """))
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.message").value(
-                        "Impossible de créer le compte pour le moment."
+                        "Une erreur interne est survenue. Réessayez."
                 ))
                 .andReturn()
                 .getResponse()
@@ -174,5 +177,14 @@ class AuthControllerRegistrationTest {
                 .getStatus();
 
         assertFalse(status >= 200 && status < 300);
+    }
+
+    @Test
+    void csrfEndpointReturnsTheCookieBackedToken() throws Exception {
+        mockMvc.perform(get("/api/auth/csrf"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isNotEmpty())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie()
+                        .exists("XSRF-TOKEN"));
     }
 }

@@ -35,20 +35,25 @@ class RegistrationApiTests {
     MockHttpSession session(String role){var c=SecurityContextHolder.createEmptyContext();c.setAuthentication(new UsernamePasswordAuthenticationToken("student@test",null,List.of(new SimpleGrantedAuthority("ROLE_"+role))));var s=new MockHttpSession();s.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,c);return s;}
     @Test void studentCanRegisterReadAndCancelUsingSessionOnly() throws Exception {
         when(registrations.mine("student@test")).thenReturn(List.of());
-        mvc.perform(post("/api/user/events/10/registrations?id_user=99").session(session("USER"))).andExpect(status().isCreated());
+        mvc.perform(CsrfTestSupport.withCsrf(post("/api/user/events/10/registrations?id_user=99").session(session("USER")))).andExpect(status().isCreated());
         mvc.perform(get("/api/user/registrations/mine?id_user=99").session(session("USER"))).andExpect(status().isOk());
-        mvc.perform(patch("/api/user/registrations/1/cancel").session(session("USER"))).andExpect(status().isOk());
+        mvc.perform(CsrfTestSupport.withCsrf(patch("/api/user/registrations/1/cancel").session(session("USER")))).andExpect(status().isOk());
         verify(registrations).register("student@test",10);verify(registrations).mine("student@test");verify(registrations).cancel("student@test",1);
     }
     @Test void privateApisRejectAnonymousAndOtherRoles() throws Exception {
         for(var role:List.of("ADMIN","MODERATOR","ANONYMOUS")){var s=role.equals("ANONYMOUS")?new MockHttpSession():session(role);
-            mvc.perform(post("/api/user/events/10/registrations").session(s)).andExpect(status().isForbidden());
+            mvc.perform(CsrfTestSupport.withCsrf(post("/api/user/events/10/registrations").session(s))).andExpect(status().isForbidden());
             mvc.perform(get("/api/user/registrations/mine").session(s)).andExpect(status().isForbidden());
-            mvc.perform(patch("/api/user/registrations/1/cancel").session(s)).andExpect(status().isForbidden());
+            mvc.perform(CsrfTestSupport.withCsrf(patch("/api/user/registrations/1/cancel").session(s))).andExpect(status().isForbidden());
         }verifyNoInteractions(registrations);
     }
     @Test void availabilityIsPublicWithoutPersonalData() throws Exception {
         when(registrations.availability()).thenReturn(List.of(new RegistrationService.Availability(10,30,12,true)));
         mvc.perform(get("/api/events/availability")).andExpect(status().isOk()).andExpect(jsonPath("$[0].remaining").value(12));
+    }
+    @Test void mutationsRequireCsrfBeforeCallingTheService() throws Exception {
+        mvc.perform(post("/api/user/events/10/registrations").session(session("USER")))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(registrations);
     }
 }

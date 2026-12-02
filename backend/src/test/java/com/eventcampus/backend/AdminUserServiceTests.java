@@ -6,26 +6,24 @@ import com.eventcampus.backend.service.*;
 import org.junit.jupiter.api.*;
 import org.springframework.web.server.ResponseStatusException;
 import java.util.*;
-import java.util.function.Supplier;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class AdminUserServiceTests {
     UserRepository users = mock(UserRepository.class);
     RoleRepository roles = mock(RoleRepository.class);
-    AdminAccountLock lock = mock(AdminAccountLock.class);
-    AdminUserService service = new AdminUserService(users, roles, lock);
+    AdminUserService service = new AdminUserService(users, roles);
     User actor, target;
     Role role(String name) { var r = new Role(); r.setName(name); return r; }
     User user(int id, String email, String role) {
         var u = new User(); u.setIdUser(id); u.setEmail(email); u.setRole(role(role)); u.setStatus("ACTIVE"); return u;
     }
     @BeforeEach void setup() {
-        when(lock.execute(any())).thenAnswer(call -> ((Supplier<?>)call.getArgument(0)).get());
         actor = user(7, "admin@test", "ADMIN"); target = user(1, "user@test", "USER");
         when(users.findByEmail("admin@test")).thenReturn(Optional.of(actor));
         when(users.findById(1)).thenReturn(Optional.of(target)); when(users.findById(7)).thenReturn(Optional.of(actor));
         for (var name : List.of("USER", "MODERATOR", "ADMIN")) when(roles.findByName(name)).thenReturn(Optional.of(role(name)));
+        when(roles.findByNameForUpdate("ADMIN")).thenReturn(Optional.of(role("ADMIN")));
     }
     @Test void updatesOnlyRequestedColumn() {
         service.role("admin@test", 1, "MODERATOR");
@@ -65,8 +63,13 @@ class AdminUserServiceTests {
     }
     @Test void disabledAccountCannotLogin() {
         actor.setStatus("INACTIVE"); actor.setPassword("unused");
-        var auth = new AuthService(users);
+        var auth = new AuthService(users, new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder());
         assertNull(auth.login("admin@test", "unused"));
         verify(users, never()).save(any());
+    }
+    @Test void plaintextStoredPasswordsAreRejected() {
+        actor.setPassword("secret123");
+        var auth = new AuthService(users, new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder());
+        assertNull(auth.login("admin@test", "secret123"));
     }
 }

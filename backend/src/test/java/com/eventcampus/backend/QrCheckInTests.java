@@ -11,8 +11,6 @@ import java.nio.file.*;
 import java.security.SecureRandom;
 import java.time.*;
 import java.util.*;
-import java.util.concurrent.*;
-import java.util.function.Supplier;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -23,7 +21,6 @@ class QrCheckInTests {
     UserRepository users = mock(UserRepository.class);
     QrCodeRepository codes = mock(QrCodeRepository.class);
     AttendanceRepository attendances = mock(AttendanceRepository.class);
-    RegistrationWriteLock lock = mock(RegistrationWriteLock.class);
     Clock clock = Clock.fixed(Instant.parse("2026-11-05T12:00:00Z"), ZoneId.of("Europe/Paris"));
     QrTokenCodec codec; QrCheckInService service;
     Event event; Registration registration; User staff, student; QrCode code; Attendance attendance;
@@ -33,7 +30,7 @@ class QrCheckInTests {
         byte[] bytes = new byte[32]; new SecureRandom().nextBytes(bytes);
         Path key = temporary.resolve("qr.key"); Files.write(key, bytes); Arrays.fill(bytes, (byte)0);
         codec = new QrTokenCodec(key);
-        service = new QrCheckInService(events, users, codes, attendances, lock, codec, clock);
+        service = new QrCheckInService(events, users, codes, attendances, codec, clock);
         var moderatorRole = new Role(); moderatorRole.setName("MODERATOR");
         staff = new User(); staff.setStatus("ACTIVE"); staff.setRole(moderatorRole);
         var userRole = new Role(); userRole.setName("USER");
@@ -43,12 +40,11 @@ class QrCheckInTests {
         code = new QrCode(); code.setRegistration(registration); code.setCode(codec.issue(20)); token = codec.recover(20, code.getCode());
         when(users.findByEmail("staff@test")).thenReturn(Optional.of(staff));
         when(events.findById(10)).thenReturn(Optional.of(event));
+        when(events.findByIdForUpdate(10)).thenReturn(Optional.of(event));
         when(codes.findByRegistration_Event_IdEventAndCodeEndingWith(10,"." + codec.fingerprint(token))).thenReturn(List.of(code));
         when(attendances.findByRegistration_IdRegistration(20)).thenAnswer(call -> Optional.ofNullable(attendance));
         when(attendances.saveAndFlush(any())).thenAnswer(call -> { attendance = call.getArgument(0); return attendance; });
         when(codes.saveAndFlush(any())).thenAnswer(call -> call.getArgument(0));
-        Object monitor = new Object();
-        when(lock.execute(eq(10),any())).thenAnswer(call -> { synchronized (monitor) { return ((Supplier<?>)call.getArgument(1)).get(); } });
     }
     void status(HttpStatus expected, Runnable work) {
         assertEquals(expected, assertThrows(ResponseStatusException.class,work::run).getStatusCode());
@@ -60,26 +56,6 @@ class QrCheckInTests {
         assertEquals("VALID", first.code()); assertEquals("ALREADY_USED",second.code());
         assertEquals(first.scannedAt(),second.scannedAt()); assertTrue(attendance.isPresent()); assertTrue(code.isUsed());
         verify(attendances,times(1)).saveAndFlush(any()); verify(codes,times(1)).saveAndFlush(any());
-    }
-    @Test void simultaneousScansCreateOnlyOneAttendance() throws Exception {
-        var executor = Executors.newFixedThreadPool(2);
-        try {
-            var one = executor.submit(() -> service.scan("staff@test",10,token));
-            var two = executor.submit(() -> service.scan("staff@test",10,token));
-            assertEquals(Set.of("VALID","ALREADY_USED"), Set.of(one.get(5,TimeUnit.SECONDS).code(),two.get(5,TimeUnit.SECONDS).code()));
-            verify(attendances,times(1)).saveAndFlush(any());
-        } finally { executor.shutdownNow(); }
-    }
-    @Test void repairsMyisamPartialWriteWithoutCountingAgain() {
-        when(codes.saveAndFlush(any())).thenThrow(new org.springframework.dao.DataAccessResourceFailureException("simulated"));
-        assertThrows(org.springframework.dao.DataAccessException.class, () -> service.scan("staff@test",10,token));
-        LocalDateTime original = attendance.getScannedAt();
-        // Model persisted MyISAM attendance and an unpersisted QR flag after the failure.
-        code.setUsed(false); code.setUsedAt(null);
-        doAnswer(call -> call.getArgument(0)).when(codes).saveAndFlush(any());
-        var result = service.scan("staff@test",10,token);
-        assertEquals("ALREADY_USED",result.code()); assertEquals(original,result.scannedAt()); assertTrue(code.isUsed());
-        verify(attendances,times(1)).saveAndFlush(any());
     }
     @Test void existingUnusedAttendanceRowIsUpdatedRatherThanDuplicated() {
         attendance = new Attendance(); attendance.setRegistration(registration); attendance.setPresent(false);
@@ -111,12 +87,12 @@ class QrCheckInTests {
     }
     @Test void dateIsParisEvenAfterUtcDayBoundary() {
         var lateClock = Clock.fixed(Instant.parse("2026-11-05T23:30:00Z"),ZoneOffset.UTC);
-        var lateService = new QrCheckInService(events,users,codes,attendances,lock,codec,lateClock);
+        var lateService = new QrCheckInService(events,users,codes,attendances,codec,lateClock);
         status(HttpStatus.GONE, () -> lateService.scan("staff@test",10,token));
     }
     @Test void unpublishedAndMissingEventsAreRejected() {
         event.setStatus("REFUSE"); status(HttpStatus.GONE, () -> service.scan("staff@test",10,token));
-        when(events.findById(10)).thenReturn(Optional.empty()); status(HttpStatus.NOT_FOUND, () -> service.scan("staff@test",10,token));
+        when(events.findByIdForUpdate(10)).thenReturn(Optional.empty()); status(HttpStatus.NOT_FOUND, () -> service.scan("staff@test",10,token));
     }
     @Test void cancelledAndInactiveStudentAreRejected() {
         registration.setStatus("CANCELLED"); status(HttpStatus.GONE, () -> service.scan("staff@test",10,token));
@@ -133,7 +109,7 @@ class QrCheckInTests {
         status(HttpStatus.BAD_REQUEST, () -> service.scan("staff@test",10,token));
     }
     @Test void missingKeyPreventsAttendance() {
-        var failing = new QrCheckInService(events,users,codes,attendances,lock,new QrTokenCodec(temporary.resolve("missing")),clock);
+        var failing = new QrCheckInService(events,users,codes,attendances,new QrTokenCodec(temporary.resolve("missing")),clock);
         status(HttpStatus.SERVICE_UNAVAILABLE, () -> failing.scan("staff@test",10,token));
     }
     @Test void todayListsOnlyPublishedEventsForParisDate() {

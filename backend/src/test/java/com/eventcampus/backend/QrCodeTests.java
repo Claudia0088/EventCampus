@@ -11,30 +11,28 @@ import org.springframework.web.server.ResponseStatusException;
 import java.nio.file.*;
 import java.time.*;
 import java.util.*;
-import java.util.concurrent.*;
-import java.util.function.Supplier;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class QrCodeTests {
     @TempDir Path temporary;
     RegistrationRepository registrations = mock(RegistrationRepository.class);
+    EventRepository events = mock(EventRepository.class);
     QrCodeRepository codes = mock(QrCodeRepository.class);
     UserRepository users = mock(UserRepository.class);
-    RegistrationWriteLock lock = mock(RegistrationWriteLock.class);
     QrTokenCodec codec; QrCodeService service;
-    Registration registration; User user; QrCode stored;
+    Registration registration; Event event; User user; QrCode stored;
     @BeforeEach void setup() throws Exception {
         byte[] key = new byte[32]; new java.security.SecureRandom().nextBytes(key); Path file = temporary.resolve("key"); Files.write(file,key);
-        codec = new QrTokenCodec(file); service = new QrCodeService(registrations,codes,users,lock,codec);
+        codec = new QrTokenCodec(file); service = new QrCodeService(registrations,events,codes,users,codec);
         var role = new Role(); role.setName("USER");
         user = new User(); user.setIdUser(1); user.setRole(role); user.setStatus("ACTIVE");
-        var event = new Event(); event.setIdEvent(10); event.setStatus("PUBLIE"); event.setEventDate(LocalDate.now().plusDays(2));
+        event = new Event(); event.setIdEvent(10); event.setStatus("PUBLIE"); event.setEventDate(LocalDate.now().plusDays(2));
         registration = new Registration(); registration.setIdRegistration(20); registration.setUser(user); registration.setEvent(event); registration.setStatus("REGISTERED");
+        when(events.findByIdForUpdate(10)).thenReturn(Optional.of(event));
         when(registrations.findById(20)).thenReturn(Optional.of(registration)); when(users.findByEmail("student@test")).thenReturn(Optional.of(user));
         when(codes.findByRegistration_IdRegistration(20)).thenAnswer(call -> Optional.ofNullable(stored));
         when(codes.saveAndFlush(any())).thenAnswer(call -> { stored=call.getArgument(0); return stored; });
-        Object monitor = new Object(); when(lock.execute(eq(10),any())).thenAnswer(call -> { synchronized(monitor) { return ((Supplier<?>)call.getArgument(1)).get(); } });
     }
     String decode(byte[] png) throws Exception {
         var image=javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(png));
@@ -46,13 +44,6 @@ class QrCodeTests {
         assertTrue(token.matches("EC1\\.[A-Za-z0-9_-]{43}")); assertFalse(stored.getCode().contains(token)); assertTrue(stored.getCode().length()<=191);
         assertTrue(service.valid(registration,stored,token)); assertEquals(token,decode(service.png("student@test",20)));
         verify(codes,times(1)).saveAndFlush(any());
-    }
-    @Test void concurrentRequestsReturnSameTicketWithoutDuplicate() throws Exception {
-        var pool=Executors.newFixedThreadPool(2);
-        try {
-            var first=pool.submit(()->service.png("student@test",20)); var second=pool.submit(()->service.png("student@test",20));
-            assertEquals(decode(first.get(5,TimeUnit.SECONDS)),decode(second.get(5,TimeUnit.SECONDS))); verify(codes,times(1)).saveAndFlush(any());
-        } finally {pool.shutdownNow();}
     }
     @Test void cancellationAndReenrollmentNeverReuseOldToken() throws Exception {
         String old=decode(service.png("student@test",20));
@@ -70,7 +61,7 @@ class QrCodeTests {
         assertThrows(ResponseStatusException.class,()->service.png("student@test",20));
     }
     @Test void missingKeyFailsWithoutCreatingQrRow() {
-        var failing=new QrCodeService(registrations,codes,users,lock,new QrTokenCodec(temporary.resolve("missing")));
+        var failing=new QrCodeService(registrations,events,codes,users,new QrTokenCodec(temporary.resolve("missing")));
         assertThrows(ResponseStatusException.class,()->failing.png("student@test",20)); verify(codes,never()).saveAndFlush(any());
     }
 }

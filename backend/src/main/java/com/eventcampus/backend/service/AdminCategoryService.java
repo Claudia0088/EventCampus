@@ -12,9 +12,8 @@ import java.util.Locale;
 public class AdminCategoryService {
     private final CategoryRepository categories;
     private final EventRepository events;
-    private final CategoryWriteLock lock;
-    public AdminCategoryService(CategoryRepository categories, EventRepository events, CategoryWriteLock lock) {
-        this.categories = categories; this.events = events; this.lock = lock;
+    public AdminCategoryService(CategoryRepository categories, EventRepository events) {
+        this.categories = categories; this.events = events;
     }
     public record Input(String name, String description) {}
     public record Item(Integer idCategory, String name, String description) {
@@ -40,11 +39,17 @@ public class AdminCategoryService {
         if (duplicate) throw new ResponseStatusException(HttpStatus.CONFLICT, "Une catégorie portant ce nom existe déjà.");
         category.setName(name); category.setDescription(description == null || description.isEmpty() ? null : description);
     }
+    @Transactional
     public Item create(Input input) {
-        return lock.execute(() -> { var category = new Category(); fill(category, input); return Item.from(categories.saveAndFlush(category)); });
+        var category = new Category();
+        fill(category, input);
+        return Item.from(categories.saveAndFlush(category));
     }
+    @Transactional
     public Item update(Integer id, Input input) {
-        return lock.execute(() -> { var category = existing(id); fill(category, input); return Item.from(categories.saveAndFlush(category)); });
+        var category = existingForUpdate(id);
+        fill(category, input);
+        return Item.from(categories.saveAndFlush(category));
     }
     @Transactional(readOnly = true)
     public DeletionCheck deletionCheck(Integer id) {
@@ -53,12 +58,18 @@ public class AdminCategoryService {
         return new DeletionCheck(id, count == 0, count, count == 0 ? "Cette catégorie peut être supprimée."
                 : "Suppression impossible : cette catégorie est utilisée par " + count + " événement(s), quel que soit leur statut.");
     }
+    private Category existingForUpdate(Integer id) {
+        if (id == null || id <= 0) throw bad("Identifiant de catégorie invalide.");
+        return categories.findByIdForUpdate(id).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Catégorie introuvable."));
+    }
+
+    @Transactional
     public void delete(Integer id) {
-        lock.execute(() -> {
-            var category = existing(id);
-            if (events.countByCategory_IdCategory(id) != 0) throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Suppression impossible : un événement utilise cette catégorie. Aucun événement n'a été supprimé.");
-            categories.delete(category); categories.flush(); return null;
-        });
+        var category = existingForUpdate(id);
+        if (events.countByCategory_IdCategory(id) != 0) throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "Suppression impossible : un événement utilise cette catégorie. Aucun événement n'a été supprimé.");
+        categories.delete(category);
+        categories.flush();
     }
 }
