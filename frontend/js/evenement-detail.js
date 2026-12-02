@@ -16,8 +16,8 @@
         if (!eventId) { feedback('Identifiant d’événement invalide. Reviens au catalogue pour choisir un événement.', 'error'); content.setAttribute('aria-busy', 'false'); return; }
         feedback('Chargement de l’événement…', 'info');
         try {
-            const base = `${location.protocol === 'https:' ? location.origin : 'http://' + location.hostname + ':8081'}/api/events`;
-            const response = await fetch(base, { credentials: 'include', headers: { Accept: 'application/json' } });
+            const base = `${location.protocol === 'https:' ? location.origin : 'http://' + location.hostname + ':8080'}/api/events`;
+            const response = await window.EventCampusApi.fetch(base, { credentials: 'include', headers: { Accept: 'application/json' } });
             if (!response.ok) throw new Error('Impossible de charger cet événement. Réessaie dans quelques instants.');
             const events = await response.json();
             if (!Array.isArray(events)) throw new Error('Réponse du catalogue invalide. Réessaie.');

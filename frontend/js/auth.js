@@ -1,5 +1,5 @@
 const API_BASE_URL =
-    `${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8081'}/api/auth`;
+    `${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8080'}/api/auth`;
 
 const loginForm = document.getElementById("loginForm");
 const loginMessage = document.getElementById("loginMessage");
@@ -43,7 +43,7 @@ if (!loginForm || !loginMessage) {
         let redirecting = false;
 
         try {
-            const response = await fetch(
+            const response = await window.EventCampusApi.fetch(
                 `${API_BASE_URL}/login`,
                 {
                     method: "POST",
@@ -70,7 +70,7 @@ if (!loginForm || !loginMessage) {
                 ui.message('La réponse de connexion est invalide ou le rôle est inconnu. Contacte l’administration.', 'error');
                 return;
             }
-            const sessionResponse = await fetch(`${API_BASE_URL}/me`, {
+            const sessionResponse = await window.EventCampusApi.fetch(`${API_BASE_URL}/me`, {
                 credentials: 'include', cache: 'no-store', headers: { Accept: 'application/json' }
             });
             if (!sessionResponse.ok) {

@@ -11,11 +11,10 @@
     <link rel="stylesheet" href="../css/moderator.css">
 
     <link rel="stylesheet" href="../css/header.css">
+    <script src="../js/api.js" defer></script>
     <script src="../js/header.js" defer></script>
     <script src="../js/espace.js" defer></script>
     <script src="../js/moderator-events.js" defer></script>
-    <link rel="stylesheet" href="../css/reports.css">
-    <script src="../js/moderator-reports.js" defer></script>
     <link rel="stylesheet" href="../css/qr-scanner.css">
     <script src="../js/qr-scanner.js" defer></script>
 <link rel="stylesheet" href="../css/tokens.css">
@@ -58,14 +57,7 @@
             <section id="signalements" class="dashboard-section">
                 <div class="section-heading"><div><span class="section-eyebrow">VEILLE DU CAMPUS</span><h2>Signalements</h2></div></div>
 
-                <p class="section-description">Consultez les alertes de la communauté et suivez leur traitement.</p>
-                <div class="reports-toolbar">
-                    <label for="reportsFilter">Filtrer par statut<select id="reportsFilter"><option value="PENDING">En attente</option><option value="RESOLVED">Traités</option><option value="REJECTED">Rejetés</option><option value="">Tous les statuts</option></select></label>
-                    <button type="button" id="reportsRefresh" class="secondary-button">Actualiser les signalements</button>
-                </div>
-                <p id="reportsMessage" class="report-feedback" role="status" aria-live="polite" aria-atomic="true">Chargement des signalements…</p>
-                <div id="reportsList" class="reports-grid" aria-busy="true"></div>
-                <nav class="reports-pagination" aria-label="Pages des signalements"><button type="button" id="reportsPrevious" class="secondary-button" disabled>Précédent</button><span id="reportsPage" aria-live="polite"></span><button type="button" id="reportsNext" class="secondary-button" disabled>Suivant</button></nav>
+                <p class="section-description">La gestion des signalements sera ajoutée dans une prochaine étape.</p>
             </section>
 
             <section id="evenements" class="dashboard-section">
@@ -132,21 +124,6 @@
                 <button type="submit" id="moderationConfirmSubmit" class="primary-button">Confirmer la publication</button>
             </div>
         </form>
-    </dialog>
-    <dialog id="reportDetailDialog" class="reports-dialog" aria-labelledby="reportDetailHeading" aria-describedby="reportDetailTitle">
-        <span class="section-eyebrow">SIGNALEMENT</span>
-        <h2 id="reportDetailHeading">Détails du signalement</h2>
-        <p id="reportDetailTitle" class="report-event-title"></p>
-        <p id="reportDetailMeta" class="report-hint"></p>
-        <h3 class="report-explanation-heading">Explication</h3>
-        <p id="reportDetailExplanation" class="report-explanation"></p>
-        <p id="reportDetailStatus" class="report-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
-        <div id="reportDetailActions" class="reports-dialog-actions" hidden><button type="button" id="reportResolve" class="primary-button">Marquer comme traité</button><button type="button" id="reportReject" class="secondary-button">Rejeter</button></div>
-        <form id="reportDecisionForm" class="report-decision" hidden>
-            <h3 id="reportDecisionTitle"></h3><p id="reportDecisionText"></p>
-            <div class="reports-dialog-actions"><button type="button" id="reportDecisionCancel" class="secondary-button">Annuler</button><button type="submit" id="reportDecisionConfirm" class="primary-button">Confirmer</button></div>
-        </form>
-        <div class="reports-dialog-actions"><button type="button" id="reportDetailClose" class="secondary-button" autofocus>Fermer</button></div>
     </dialog>
 </body>
 </html>

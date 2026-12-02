@@ -47,6 +47,7 @@ function fixture(options = {}) {
             return { ok: true, json: async () => ({ code: options.used ? 'ALREADY_USED' : 'VALID', message: options.used ? 'Presence deja enregistree.' : 'Presence enregistree.', student: 'Camille Demo', scannedAt: '2026-11-05T13:00:00' }) };
         }
     };
+    window.EventCampusApi = { fetch: context.fetch };
     vm.runInNewContext(source, context);
     return { elements, calls, document, window, stopped: () => stopped, async select() { await settle(); elements.scanEvent.value = '10'; elements.scanEvent.dispatchEvent(new Event('change')); } };
 }

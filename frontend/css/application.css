@@ -25,7 +25,7 @@
 .ec-app .section-description { color: var(--color-muted); font-size: var(--text-sm); max-width: 65ch; }
 .ec-app .account-strip { margin-block: var(--space-8); padding: var(--space-6); border: 1px solid var(--color-border); box-shadow: none; background: white; border-radius: var(--radius-md); display: flex; flex-wrap: wrap; gap: var(--space-4); }
 .ec-app .account-strip h2 { font-size: var(--text-lg); }.ec-app #userEmail { overflow-wrap: anywhere; }
-.ec-app :is(.event-grid,.admin-category-grid,.reports-grid) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-6); }
+.ec-app :is(.event-grid,.admin-category-grid) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-6); }
 .ec-app .event-card:not(.ec-ticket) { border: 1px solid var(--color-border); box-shadow: var(--shadow-sm); border-radius: var(--radius-md); background: white; overflow: hidden; }
 .ec-app .event-card:not(.ec-ticket) .event-card-content { padding: var(--space-6); display: grid; gap: var(--space-4); }
 .ec-app .event-card h3 { font-size: var(--text-xl); color: var(--color-text); line-height: 1.2; margin: 0; }
@@ -77,5 +77,5 @@
  .ec-app :is(.welcome-section,.moderator-welcome) { grid-template-columns: 1fr; padding: var(--space-6); }.ec-app :is(.welcome-illustration,.moderator-welcome-mark) { display: none; }
  .ec-app :is(.event-toolbar,.proposal-form,.moderator-stats,.admin-stats,.student-stats,.admin-category-grid,.qr-scanner-event) { grid-template-columns: 1fr; }.ec-app .dashboard-header .header-nav.menu-open { grid-template-columns: 1fr; }
  .ec-design #registrationsContainer .ec-ticket { grid-template-columns: 1fr; }.ec-design #registrationsContainer .ec-ticket-main { grid-column: 1;grid-row:1; }.ec-design #registrationsContainer .ticket-stub { grid-column: 1;grid-row:2; }.ec-design .ticket-stub .ec-eyebrow { writing-mode: horizontal-tb; }
- .ec-design.ec-v2 dialog { padding: var(--space-6); }.ec-app :is(.event-grid,.reports-grid) { grid-template-columns: 1fr; }
+ .ec-design.ec-v2 dialog { padding: var(--space-6); }.ec-app .event-grid { grid-template-columns: 1fr; }
 }

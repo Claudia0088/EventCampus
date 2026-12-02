@@ -1,6 +1,6 @@
 (() => {
     const frontend = new URL('../', document.currentScript.src);
-    const api = `${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8081'}/api`;
+    const api = `${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8080'}/api`;
     let role = null, mine = [], places = new Map(), ready = false, busy = false;
     let availabilityLoading = true, mineLoading = true, mineReady = false, mineLoaded = false, sessionReady = false;
     let refreshPromise = null, sessionError = false;
@@ -29,7 +29,7 @@
         }
     }
     async function request(path, options = {}) {
-        const response = await fetch(api + path, { ...options, credentials: 'include', headers: { Accept: 'application/json' }, cache: 'no-store' });
+        const response = await window.EventCampusApi.fetch(api + path, { ...options, credentials: 'include', headers: { Accept: 'application/json' }, cache: 'no-store' });
         let data;
         try { data = await response.json(); }
         catch { const error = new Error('Réponse JSON invalide. Actualise pour vérifier les données.'); error.status = response.status; throw error; }

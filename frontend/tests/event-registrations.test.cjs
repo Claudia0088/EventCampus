@@ -54,6 +54,7 @@ async function setup({ visitor = false, enrolled = false, fail = false, delayed 
             return { ok: true, json: async () => items };
         }
     };
+    context.window.EventCampusApi = { fetch: context.fetch };
     vm.runInNewContext(fs.readFileSync('frontend/js/event-registrations.js', 'utf8'), context);
     await tick();
     return { nodes, event, controls: () => context.window.EventCampusRegistrations.controls(event),

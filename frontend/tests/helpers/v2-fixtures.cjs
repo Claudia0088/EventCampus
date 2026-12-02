@@ -14,7 +14,7 @@ function initialState() {
 async function installFixtures(browser) {
     let state = initialState();
     const reply = (requestId, status, data, raw = false) => browser.send('Fetch.fulfillRequest', {
-        requestId,responseCode:status,responseHeaders:[{name:'Content-Type',value:'application/json'},{name:'Access-Control-Allow-Origin',value:'http://localhost'},{name:'Access-Control-Allow-Credentials',value:'true'},{name:'Access-Control-Allow-Headers',value:'content-type,accept,x-eventcampus-scan,x-eventcampus-report'},{name:'Access-Control-Allow-Methods',value:'GET,POST,PATCH,DELETE,OPTIONS'}],body:Buffer.from(raw ? data : JSON.stringify(data)).toString('base64')
+        requestId,responseCode:status,responseHeaders:[{name:'Content-Type',value:'application/json'},{name:'Access-Control-Allow-Origin',value:'http://localhost'},{name:'Access-Control-Allow-Credentials',value:'true'},{name:'Access-Control-Allow-Headers',value:'content-type,accept,x-eventcampus-scan,x-xsrf-token'},{name:'Access-Control-Allow-Methods',value:'GET,POST,PATCH,DELETE,OPTIONS'}],body:Buffer.from(raw ? data : JSON.stringify(data)).toString('base64')
     });
     const process = async params => {
         const request=params.request, pathname=new URL(request.url).pathname, key=request.method+' '+pathname;
@@ -22,6 +22,7 @@ async function installFixtures(browser) {
         if (!params.replayed) state.calls.push({key,body:request.postData,headers:request.headers});
         if(state.hold && !['GET','HEAD'].includes(request.method)){state.held.push(params);return;}
         const respond=(status,data,raw=false)=>reply(params.requestId,status,data,raw);
+        if(key==='GET /api/auth/csrf') return respond(200,{token:'csrf-token'});
         if(request.method==='GET' && pathname==='/api/auth/me') return respond(state.role ? 200 : 401,{role:state.role,firstName:'Camille',lastName:'Simulation',email:'camille@example.org'});
         if(key==='GET /api/events') return respond(200,state.events);
         if(key==='GET /api/events/availability') return state.availabilityError ? respond(503,{message:'Disponibilités en panne — test'}) : respond(200,state.events.filter(event=>event.status==='PUBLIE').map(event=>({idEvent:String(event.idEvent),capacity:event.capacity,remaining:state.full||event.idEvent===43?0:event.capacity-state.mine.filter(item=>String(item.event.idEvent)===String(event.idEvent)&&item.status==='REGISTERED').length,open:event.idEvent!==43})));
@@ -47,7 +48,6 @@ async function installFixtures(browser) {
             if(state.malformedMutation)return respond(200,'{',true);
             state.events.find(event=>String(event.idEvent)===decision[1]).status=decision[2]==='approve'?'PUBLIE':'REFUSE';return respond(200,{message:'Décision enregistrée — test'});
         }
-        if(key==='GET /api/moderator/reports') return respond(200,{items:[],totalPages:0,totalElements:0});
         if(key==='GET /api/check-in/events') return respond(200,[{idEvent:41,title:state.events[0].title,eventDate:new Date().toISOString().slice(0,10)}]);
         if(pathname.startsWith('/api/check-in/scan'))return respond(200,state.scannerInvalid ? {} : {code:'ALREADY_USED',message:'Simulation : présence déjà enregistrée.',student:'Camille Simulation',scannedAt:'2026-11-13T10:00:00'});
         if(key==='GET /api/admin/dashboard')return respond(200,{stats:{totalUsers:state.users.length,userAccounts:1,moderatorAccounts:1,adminAccounts:1,totalEvents:state.events.length,publishedEvents:state.events.filter(event=>event.status==='PUBLIE').length,pendingEvents:state.events.filter(event=>event.status==='EN_ATTENTE').length},users:state.users,categories:state.categories,events:state.events.map(event=>({...event,creatorName:'Camille Simulation'}))});

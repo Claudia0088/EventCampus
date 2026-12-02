@@ -18,15 +18,17 @@ function fixture(options = {}) {
     const document = new EventTarget(); document.getElementById = id => nodes[id];
     const window = { location: { protocol: options.https ? 'https:' : 'http:', origin:'https://campus.example', hostname:'localhost' } };
     const calls = [], revoked = [];
+    const fetch = async (url,request) => {
+        calls.push({url,request});
+        return { ok: !options.status, status: options.status || 200,
+            json: async () => options.message ? { message: options.message } : {},
+            headers: { get: () => options.badType ? 'text/html' : 'image/png' }, blob: async () => new Blob(['fake-png']) };
+    };
+    window.EventCampusApi = { fetch };
     vm.runInNewContext(source, {
         document, window, AbortController, TypeError,
         URL: { createObjectURL: () => 'blob:fixture', revokeObjectURL: url => revoked.push(url) },
-        fetch: async (url,request) => {
-            calls.push({url,request});
-            return { ok: !options.status, status: options.status || 200,
-                json: async () => options.message ? { message: options.message } : {},
-                headers: { get: () => options.badType ? 'text/html' : 'image/png' }, blob: async () => new Blob(['fake-png']) };
-        }
+        fetch
     });
     const button = new Element();
     return { nodes, calls, revoked, button, open: () => window.EventCampusQr.open({idRegistration:20,event:{title:'Demo',eventDate:'2026-11-05',eventTime:'14:00:00'}},button) };

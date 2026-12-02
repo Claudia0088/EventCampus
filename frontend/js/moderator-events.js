@@ -3,7 +3,7 @@
     if (!list) return;
     const message = document.getElementById('moderationMessage');
     const refresh = document.getElementById('refreshPending');
-    const base = `${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8081'}/api/moderator/events`;
+    const base = `${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8080'}/api/moderator/events`;
     let busy = false;
     let pending = [];
     const dialog = document.getElementById('moderationConfirmDialog');
@@ -29,7 +29,7 @@
         return element;
     }
     async function request(path, options = {}) {
-        const response = await fetch(path.startsWith('http') ? path : base + path, {
+        const response = await window.EventCampusApi.fetch(path.startsWith('http') ? path : base + path, {
             ...options, credentials: 'include', headers: { Accept: 'application/json' }
         });
         let data;

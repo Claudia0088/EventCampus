@@ -27,8 +27,8 @@
         if (pending) return;
         pending = true; container.setAttribute('aria-busy', 'true'); message.hidden = false; message.textContent = 'Chargement du catalogue…';
         try {
-            const base = `${location.protocol === 'https:' ? location.origin : 'http://' + location.hostname + ':8081'}/api/events`;
-            const response = await fetch(base, { credentials: 'include', headers: { Accept: 'application/json' } });
+            const base = `${location.protocol === 'https:' ? location.origin : 'http://' + location.hostname + ':8080'}/api/events`;
+            const response = await window.EventCampusApi.fetch(base, { credentials: 'include', headers: { Accept: 'application/json' } });
             if ([401,403].includes(response.status)) { if (loginPrompt) loginPrompt.hidden = false; throw new Error('Ta session ne permet pas cet accès. Reconnecte-toi.'); }
             if (!response.ok) throw new Error('Impossible de charger le catalogue. Réessaie dans quelques instants.');
             let data; try { data = await response.json(); } catch { throw new Error('Réponse JSON du catalogue invalide. Réessaie.'); }

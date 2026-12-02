@@ -10,7 +10,7 @@
     const retry = document.getElementById('homeEventsRetry');
     const root = new URL('../', document.currentScript.src);
     // Correct HTTP-only legacy URL locally. HTTPS requires the same API proxy as header.js.
-    const api = `${location.protocol === 'https:' ? location.origin : 'http://' + location.hostname + ':8081'}/api/events`;
+    const api = `${location.protocol === 'https:' ? location.origin : 'http://' + location.hostname + ':8080'}/api/events`;
     let pending = false;
     document.getElementById('homeYear').textContent = String(new Date().getFullYear());
     function node(tag, className, text) {
@@ -94,7 +94,7 @@
         message.classList.remove('eh-state--error'); message.hidden = false;
         message.textContent = 'Chargement des événements…';
         try {
-            const response = await fetch(api, { credentials: 'include', headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
+            const response = await window.EventCampusApi.fetch(api, { credentials: 'include', headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
             if (!response.ok) throw new Error('Le programme est momentanément indisponible. Réessaie dans quelques instants.');
             const data = await response.json();
             if (!Array.isArray(data)) throw new Error('Le programme reçu est invalide. Réessaie dans quelques instants.');

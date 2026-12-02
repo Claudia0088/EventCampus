@@ -17,6 +17,15 @@ test('all MVP page links and local scripts/styles lead to existing nonempty file
         }
     }
 });
+test('API helper loads before each page API client',()=>{
+    for(const page of pages){
+        const html=fs.readFileSync(path.join(root,page),'utf8');
+        const helper=html.search(/<script src="(?:\.\.\/)?js\/api\.js" defer><\/script>/);
+        const client=html.search(/<script src="(?:\.\.\/)?js\/header\.js" defer><\/script>/);
+        assert.ok(helper>=0,`${page}: missing API helper`);
+        assert.ok(client>helper,`${page}: API helper must load before header`);
+    }
+});
 test('all role navigation anchors lead to existing sections',()=>{
     for(const page of pages.filter(page=>page.includes('espace-'))){
         const html=fs.readFileSync(path.join(root,page),'utf8');

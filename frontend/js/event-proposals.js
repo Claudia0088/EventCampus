@@ -1,7 +1,7 @@
 (() => {
     const form = document.getElementById('eventProposalForm');
     if (!form) return;
-    const base = `${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8081'}/api/user/events`;
+    const base = `${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8080'}/api/user/events`;
     const message = document.getElementById('proposalMessage');
     const listMessage = document.getElementById('myProposalsMessage');
     const list = document.getElementById('myProposalsContainer');
@@ -9,7 +9,7 @@
     const submit = form.querySelector('[type="submit"]');
 
     async function request(path, options = {}) {
-        const response = await fetch(base + path, {
+        const response = await window.EventCampusApi.fetch(base + path, {
             ...options, credentials: 'include',
             headers: { Accept: 'application/json', ...(options.headers || {}) }
         });

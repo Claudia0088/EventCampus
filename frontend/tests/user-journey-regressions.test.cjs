@@ -55,6 +55,7 @@ async function setup() {
             return state.mineError ? response(500, { message: 'Billets indisponibles' }) : response(200, state.items);
         }
     };
+    context.window.EventCampusApi = { fetch: context.fetch };
     vm.runInNewContext(fs.readFileSync('frontend/js/event-registrations.js', 'utf8'), context);
     await settle();
     const api = context.window.EventCampusRegistrations;

@@ -6,7 +6,7 @@ const registerButton = document.getElementById("registerButton");
 if (registerForm && registerMessage && registerButton) {
     const ui = window.EventCampusAuthUI.attach(registerForm, registerMessage, registerButton);
     // Same host/origin convention as the shared header; API route and payload unchanged.
-    const registerApi = `${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8081'}/api/auth/register`;
+    const registerApi = `${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8080'}/api/auth/register`;
     let pending = false;
     registerForm.addEventListener("submit", async function (event) {
         event.preventDefault();
@@ -57,7 +57,7 @@ if (registerForm && registerMessage && registerButton) {
         ui.message('Création de ton compte en cours…');
 
         try {
-            const response = await fetch(
+            const response = await window.EventCampusApi.fetch(
                 registerApi,
                 {
                     method: "POST",

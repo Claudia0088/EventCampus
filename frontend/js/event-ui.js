@@ -48,7 +48,6 @@
         const view = node('a', 'ec-button ec-button--secondary', 'Voir les détails');
         view.href = detailsUrl(event.idEvent); view.setAttribute('aria-label', `Voir les détails : ${event.title}`); actions.append(view);
         if (window.EventCampusRegistrations) actions.append(window.EventCampusRegistrations.controls(event));
-        if (window.EventCampusReports) actions.append(window.EventCampusReports.control(event));
         content.append(actions); article.append(cover(event), content); return article;
     }
     window.EventCampusEventUI = { root, node, id, date, icon, cover, card, detailsUrl, mineUrl };
