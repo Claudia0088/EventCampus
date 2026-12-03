@@ -1,0 +1,77 @@
+.ec-home .eh-hero { position: relative; margin-top: var(--space-6); padding: clamp(1.5rem, 4.5vw, 4rem); border-radius: var(--radius-lg); background: var(--color-night); color: white; display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: var(--space-8); align-items: center; }
+.ec-home .eh-hero h1 { font-size: clamp(2.8rem, 6.1vw, 5.5rem); max-width: 11ch; margin-block: var(--space-6); }
+.ec-home .eh-hero h1 em { color: #C4B5FD; font-style: normal; }
+.ec-home .eh-intro { color: #C8D0E3; max-width: 40ch; font-size: var(--text-lg); }
+.ec-home .eh-hero-actions { margin-top: var(--space-8); }
+.ec-home .eh-hero-note { margin-top: var(--space-6); color: #C8D0E3; font-size: var(--text-xs); }
+.ec-home .eh-stage { min-width: 0; position: relative; padding: var(--space-6) var(--space-3); }
+.ec-home .eh-stage::before { content: ''; position: absolute; width: 90%; aspect-ratio: 1; border: 1px solid #526187; border-radius: 50%; top: 5%; left: 2%; }
+.ec-home .eh-stage::after { content: ''; position: absolute; width: 60%; aspect-ratio: 1; border: 1px solid #526187; border-radius: 50%; bottom: -1%; right: -2%; pointer-events: none; }
+.ec-home .eh-pass { position: relative; z-index: 1; background: #C4B5FD; color: var(--color-night); border-radius: var(--radius-lg); transform: rotate(5deg); box-shadow: 12px 14px 0 #303957; }
+.ec-home .eh-pass-main { padding: var(--space-8); display: grid; gap: var(--space-6); }
+.ec-home .eh-pass-main > .ec-icon { width: 4rem; height: 4rem; }
+.ec-home .eh-pass h2 { font-size: clamp(2rem, 3.2vw, 3rem); max-width: 10ch; }
+.ec-home .eh-pass-divider { position: relative; height: 1px; border-top: 2px dashed #59638B; margin-inline: var(--space-6); }
+.ec-home .eh-pass-divider::before,.ec-home .eh-pass-divider::after { content: ''; position: absolute; width: 22px; height: 22px; top: -12px; background: var(--color-night); border-radius: 50%; }
+.ec-home .eh-pass-divider::before { left: -35px; }.ec-home .eh-pass-divider::after { right: -35px; }
+.ec-home #heroEvents { padding: var(--space-6) var(--space-8); min-height: 100px; font-size: var(--text-sm); }
+.ec-home .eh-mini { display: flex; align-items: center; gap: var(--space-4); }
+.ec-home .eh-mini-date { display: grid; font-family: var(--font-heading); line-height: 1.1; text-align: center; }
+.ec-home .eh-mini-date strong { font-size: 2rem; }.ec-home .eh-mini-date span { font-size: var(--text-xs); text-transform: uppercase; }
+.ec-home .eh-mini h3 { font-size: var(--text-md); letter-spacing: -.02em; }
+.ec-home .eh-mini p { font-size: var(--text-xs); margin-top: var(--space-1); }
+.ec-home .eh-pass-note { position: relative; z-index: 1; display: block; text-align: right; margin-top: var(--space-6); color: #C8D0E3; font-size: var(--text-xs); }
+.ec-home .eh-search { display: grid; grid-template-columns: 1fr auto; gap: var(--space-3); align-items: end; padding: var(--space-6); margin-top: var(--space-6); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.ec-home .eh-search .ec-input { padding-left: 3rem; }
+.ec-home .eh-search-input { position: relative; }.ec-home .eh-search-input > .ec-icon { position: absolute; top: 15px; left: 16px; color: var(--color-muted); }
+.ec-home .eh-section { padding-top: var(--space-16); }
+.ec-home .eh-section-heading { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: var(--space-4); margin-bottom: var(--space-8); }
+.ec-home .eh-section-heading .ec-eyebrow { color: var(--color-primary); display: block; margin-bottom: var(--space-3); }
+.ec-home .eh-section-heading p { color: var(--color-muted); margin-top: var(--space-3); max-width: 55ch; }
+.ec-home .eh-event-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--space-6); }
+.ec-home .eh-event-grid .ec-card { display: flex; flex-direction: column; }
+.ec-home .eh-event-grid .ec-card-body { flex: 1; display: flex; flex-direction: column; }
+.ec-home .eh-event-grid .ep-text-link { margin-top: auto; }
+.ec-home .eh-event-cover { min-height: 200px; }
+.ec-home .eh-event-cover--formation { background: #27224D; }.ec-home .eh-event-cover--sport { background: #193E47; }
+.ec-home .eh-event-cover--culture { background: #43224E; }
+.ec-home .eh-event-cover .ec-badge { background: var(--color-surface); }
+.ec-home .eh-event-description { color: var(--color-muted); font-size: var(--text-sm); }
+.ec-home .eh-state { padding: var(--space-8); border-radius: var(--radius-md); background: white; border: 1px dashed var(--color-control-border); color: var(--color-muted); }
+.ec-home .eh-state--error { background: var(--color-error-soft); border-color: var(--color-error); color: var(--color-error); }
+.ec-home .eh-categories { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap: var(--space-4); }
+.ec-home .eh-category { color: var(--color-text); display: flex; align-items: center; gap: var(--space-4); padding: var(--space-6); border-radius: var(--radius-md); border: 1px solid var(--color-border); background: white; text-decoration: none; font-weight: 600; transition: border-color var(--duration-fast), transform var(--duration-fast); }
+.ec-home .eh-category > .ec-icon:first-child { color: var(--color-primary); width: 1.75rem; height: 1.75rem; }
+.ec-home .eh-category > span { flex: 1; overflow-wrap: anywhere; }
+.ec-home .eh-category:hover { border-color: var(--color-primary); transform: translateY(-2px); }
+.ec-home .eh-how { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-12); background: white; margin-top: var(--space-16); padding: clamp(1.5rem,4vw,3rem); border-radius: var(--radius-lg); border: 1px solid var(--color-border); }
+.ec-home .eh-how-title { display: grid; align-content: start; gap: var(--space-6); }
+.ec-home .eh-how-title h2 { max-width: 13ch; font-size: clamp(2rem,4vw,3.4rem); }
+.ec-home .eh-how-title > .ec-icon { color: var(--color-primary); width: 5rem; height: 5rem; }
+.ec-home .eh-steps { list-style: none; margin: 0; padding: 0; display: grid; }
+.ec-home .eh-steps li { display: grid; grid-template-columns: 2rem 1fr; gap: var(--space-4); padding-block: var(--space-6); border-bottom: 1px solid var(--color-border); }
+.ec-home .eh-steps li:first-child { padding-top: 0; }.ec-home .eh-steps li:last-child { border: 0; padding-bottom: 0; }
+.ec-home .eh-step-number { font-size: var(--text-xs); color: var(--color-primary); padding-top: .3rem; font-weight: 700; }
+.ec-home .eh-steps h3 { font-size: var(--text-lg); }.ec-home .eh-steps p { font-size: var(--text-sm); color: var(--color-muted); margin-top: var(--space-2); }
+.ec-home .eh-invitation { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-6); margin-top: var(--space-12); padding: var(--space-8) 0; border-block: 1px solid var(--color-control-border); }
+.ec-home .eh-invitation p { color: var(--color-muted); margin-top: var(--space-2); }
+@media (max-width: 1023px) {
+  .ec-home .eh-hero { grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: var(--space-6); }
+  .ec-home .eh-hero h1 { font-size: clamp(2.7rem,6.2vw,4.5rem); }
+  .ec-home .eh-pass-main { padding: var(--space-6); }.ec-home #heroEvents { padding: var(--space-6); }
+  .ec-home .eh-event-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .ec-home .eh-how { gap: var(--space-6); }
+}
+@media (max-width: 639px) {
+  .ec-home .eh-hero { grid-template-columns: 1fr; gap: var(--space-8); }
+  .ec-home .eh-hero h1 { font-size: clamp(2.8rem,12vw,4rem); max-width: 12ch; }
+  .ec-home .eh-intro { font-size: var(--text-md); }
+  .ec-home .eh-stage { padding: 0 var(--space-2) var(--space-2); }
+  .ec-home .eh-pass { transform: rotate(2deg); box-shadow: 7px 8px 0 #303957; }
+  .ec-home .eh-pass-main { gap: var(--space-4); }.ec-home .eh-pass-main > .ec-icon { width: 2rem; height: 2rem; }
+  .ec-home .eh-pass h2 { max-width: 15ch; font-size: 2rem; }
+  .ec-home .eh-search,.ec-home .eh-event-grid,.ec-home .eh-how { grid-template-columns: 1fr; }
+  .ec-home .eh-search { padding: var(--space-4); }.ec-home .eh-search .ec-button { width: 100%; }
+  .ec-home .eh-section { padding-top: var(--space-12); }
+  .ec-home .eh-how { margin-top: var(--space-12); }
+}

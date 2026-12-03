@@ -1,0 +1,81 @@
+/* Shared dashboard skin. Historical DOM hooks stay available to feature scripts. */
+.ec-app { --campus-blue: var(--color-primary); --campus-blue-dark: var(--color-primary-hover); --text-main: var(--color-text); --text-muted: var(--color-muted); --page-background: var(--color-background); --card-background: var(--color-surface); }
+.ec-app #siteHeader .site-header { flex-direction: row; }
+.ec-app .dashboard-layout { display: grid; grid-template-columns: 15rem minmax(0,1fr); min-height: calc(100dvh - 86px); }
+.ec-app .dashboard-header { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-8); position: sticky; top: 86px; height: calc(100dvh - 86px); padding: var(--space-6) var(--space-4); background: var(--color-night); color: white; border: 0; box-shadow: none; width: auto; }
+.ec-app .dashboard-header .header-nav { display: grid; gap: var(--space-2); width: 100%; padding: 0; background: transparent; position: static; }
+.ec-app .dashboard-header .nav-link { display: flex; gap: var(--space-3); align-items: center; min-height: 48px; color: #D5DCED; padding: var(--space-3); border: 0; border-radius: var(--radius-sm); font-weight: 500; font-size: var(--text-sm); text-decoration: none; background: transparent; }
+.ec-app .dashboard-header .nav-link.active,.ec-app .dashboard-header .nav-link:hover { background: #303957; color: white; }
+.ec-app .dashboard-header .nav-link:focus-visible { outline-color: #C4B5FD; }
+.ec-app .dashboard-header .menu-toggle { display: none; background: transparent; color: white; border: 1px solid #929DB7; min-height: 44px; border-radius: var(--radius-sm); padding: .6rem .9rem; }
+.ec-app .app-sidebar-title { padding-inline: var(--space-3); }.ec-app .app-sidebar-title strong { display: block; font-family: var(--font-heading); font-size: var(--text-xl); margin-top: var(--space-2); }
+.ec-app .app-sidebar-foot { margin-top: auto; padding: var(--space-3); border-top: 1px solid #526187; color: #C8D0E3; font-size: var(--text-xs); }
+.ec-app .dashboard-main { min-width: 0; margin: 0; padding: clamp(1rem,3vw,3rem); }
+.ec-app .dashboard-content { max-width: 86rem; margin: auto; padding: 0; }
+.ec-app .dashboard-section { margin: 0 0 var(--space-12); padding: 0; scroll-margin-top: 110px; }
+.ec-app :is(.welcome-section,.moderator-welcome) { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: var(--space-6); padding: var(--space-8); border: 0; border-radius: var(--radius-lg); background: var(--color-night); color: white; box-shadow: none; margin-bottom: var(--space-8); }
+.ec-app :is(.welcome-section,.moderator-welcome) h1 { font-size: clamp(2rem,3.7vw,3.5rem); line-height: 1.1; max-width: 18ch; color: white; margin-block: var(--space-4); }
+.ec-app :is(.welcome-section,.moderator-welcome) p { color: #C8D0E3; max-width: 55ch; margin-bottom: var(--space-6); }
+.ec-app :is(.welcome-eyebrow,.section-eyebrow) { font-size: var(--text-xs); letter-spacing: .1em; font-weight: 700; color: var(--color-primary); }
+.ec-app :is(.welcome-section,.moderator-welcome) .welcome-eyebrow { color: #C4B5FD; }
+.ec-app :is(.welcome-illustration,.moderator-welcome-mark) { display: grid; place-items: center; width: 7rem; height: 10rem; border-radius: var(--radius-md); background: #C4B5FD; color: var(--color-night); transform: rotate(7deg); font-size: 3rem; border: 0; flex-shrink: 0; }
+.ec-app .welcome-illustration .ec-icon { width: 3rem; height: 3rem; }
+.ec-app .section-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-4); margin: 0 0 var(--space-6); }
+.ec-app .section-heading h2 { font-size: var(--text-2xl); color: var(--color-text); margin-top: var(--space-2); }
+.ec-app .section-description { color: var(--color-muted); font-size: var(--text-sm); max-width: 65ch; }
+.ec-app .account-strip { margin-block: var(--space-8); padding: var(--space-6); border: 1px solid var(--color-border); box-shadow: none; background: white; border-radius: var(--radius-md); display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.ec-app .account-strip h2 { font-size: var(--text-lg); }.ec-app #userEmail { overflow-wrap: anywhere; }
+.ec-app :is(.event-grid,.admin-category-grid) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-6); }
+.ec-app .event-card:not(.ec-ticket) { border: 1px solid var(--color-border); box-shadow: var(--shadow-sm); border-radius: var(--radius-md); background: white; overflow: hidden; }
+.ec-app .event-card:not(.ec-ticket) .event-card-content { padding: var(--space-6); display: grid; gap: var(--space-4); }
+.ec-app .event-card h3 { font-size: var(--text-xl); color: var(--color-text); line-height: 1.2; margin: 0; }
+.ec-app .event-card :is(.event-description,.event-location,.event-date) { margin: 0; font-size: var(--text-sm); color: var(--color-muted); }
+.ec-design #registrationsContainer .ec-ticket { grid-template-columns: minmax(0,1fr) 6.5rem; overflow: visible; }
+.ec-design #registrationsContainer .ec-ticket-main { grid-column: 1; grid-row: 1; }
+.ec-design #registrationsContainer .ticket-stub { grid-column: 2; grid-row: 1; padding: var(--space-3); }
+.ec-design .ticket-stub .ec-eyebrow { writing-mode: vertical-rl; letter-spacing: .18em; }.ec-design .ticket-stub .ec-help { font-size: var(--text-xs); }
+.ec-design .ticket-summary { color: var(--color-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.ec-app .event-toolbar { display: grid; grid-template-columns: minmax(0,1fr) minmax(10rem,.55fr); gap: var(--space-4); margin-bottom: var(--space-6); }
+.ec-app :is(.event-search,.event-filter) { width: 100%; border: 0; box-shadow: none; padding: 0; display: grid; gap: var(--space-2); min-width: 0; background: transparent; color: var(--color-text); }
+.ec-app :is(input,select,textarea) { width: 100%; min-width: 0; min-height: 48px; padding: .75rem 1rem; border: 1px solid var(--color-control-border); border-radius: var(--radius-sm); background: white; color: var(--color-text); font: inherit; }
+.ec-app input[type="file"] { padding: var(--space-3); }.ec-app input:disabled,.ec-app select:disabled { background: var(--color-disabled-surface); }
+.ec-app label { font-size: var(--text-sm); font-weight: 600; }.ec-app label :is(input,select,textarea) { margin-top: var(--space-2); font-weight: 400; }
+.ec-app :is(.proposal-form,.moderator-panel,.role-information,.qr-scanner-panel) { padding: var(--space-6); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: white; box-shadow: none; }
+.ec-app .proposal-form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-6); }.ec-app .proposal-wide { grid-column: 1/-1; }
+.ec-app :is(.moderator-stats,.admin-stats,.student-stats) { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--space-4); margin-bottom: var(--space-8); }
+.ec-app .moderator-stat { padding: var(--space-6); background: white; border: 1px solid var(--color-border); box-shadow: none; border-radius: var(--radius-md); min-width: 0; }
+.ec-app .moderator-stat .stat-icon { display: none; }.ec-app .moderator-stat strong { font-family: var(--font-heading); color: var(--color-text); font-size: 2.5rem; line-height: 1.2; display: block; margin-block: var(--space-3); }
+.ec-app .moderator-stat :is(p,small) { font-size: var(--text-sm); color: var(--color-muted); }.ec-app .moderator-stat small { font-size: var(--text-xs); display: block; }
+.ec-app .event-status { display: inline-flex; justify-self: start; padding: .3rem .65rem; border: 1px solid currentColor; border-radius: var(--radius-pill); font-size: var(--text-xs); font-weight: 600; color: var(--color-info); background: var(--color-info-soft); }
+.ec-app .status-pending { color: var(--color-warning); background: var(--color-warning-soft); }.ec-app .reject-button { color: var(--color-error); }
+.ec-app :is(.demo-notice,#dashboardAlert) { font-size: var(--text-sm); color: var(--color-muted); }.ec-app .demo-notice:not(:empty) { padding: var(--space-4); border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: white; margin-block: var(--space-4); }
+.ec-app .demo-notice[data-state="error"] { color: var(--color-error); border-color: currentColor; background: var(--color-error-soft); }
+.ec-app .demo-notice:empty { display: none; }
+.ec-app #registrationsRefresh { margin-bottom: var(--space-6); }
+.ec-app .dashboard-footer { margin-top: var(--space-12); padding: var(--space-6) 0; border-top: 1px solid var(--color-border); background: transparent; color: var(--color-muted); font-size: var(--text-xs); }
+.ec-app .dashboard-utility { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-6); font-size: var(--text-sm); }
+.ec-app :is(.admin-table-wrap,.ec-table-wrap) { overflow-x: auto; max-width: 100%; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: white; }
+.ec-app table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); text-align: left; }.ec-app :is(th,td) { padding: var(--space-4); border-bottom: 1px solid var(--color-border); vertical-align: top; }.ec-app thead th { background: #EFF1F7; color: var(--color-muted); }.ec-app td { overflow-wrap: anywhere; }
+.ec-app .admin-user-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); min-width: 12rem; }.ec-app .admin-category-actions,.ec-app .event-card-footer { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-3); }
+.ec-app td.admin-user-actions { display: table-cell; }.ec-app td.admin-user-actions > button { margin: 0 var(--space-2) var(--space-2) 0; }
+.ec-design.ec-v2 dialog { width: min(36rem,calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: var(--space-8); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: white; color: var(--color-text); box-shadow: var(--shadow-dialog); margin: auto; overflow: auto; }
+.ec-design.ec-v2 dialog::backdrop { background: rgb(16 23 46 / 65%); }.ec-design.ec-v2 dialog h2 { margin-block: var(--space-3) var(--space-6); font-size: var(--text-2xl); }.ec-design.ec-v2 dialog p { margin-block: var(--space-3); }
+.ec-design.ec-v2 dialog[open] { animation: none; opacity: 1; }
+.ec-design.ec-v2 :is(.registration-cancel-actions,.moderation-dialog-actions) { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
+.ec-design.ec-v2 #registrationQrImage { max-width: min(100%,320px); height: auto; margin: var(--space-6) auto; border: 12px solid white; background: white; }.ec-design.ec-v2 #registrationQrEvent { font-size: var(--text-xl); font-family: var(--font-heading); font-weight: 700; }
+.ec-app .qr-scanner-panel { display: grid; gap: var(--space-4); }.ec-app .qr-scanner-event { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: var(--space-4); align-items: end; }
+.ec-app .scan-stage { min-height: 240px; border-radius: var(--radius-md); background: var(--color-night); position: relative; display: grid; place-items: center; overflow: hidden; color: #C8D0E3; }
+.ec-app .scan-stage::before { content: ''; width: 160px; height: 160px; position: absolute; border: 2px solid #C4B5FD; border-radius: var(--radius-md); pointer-events: none; }.ec-app .scan-stage video { width: 100%; max-height: 380px; object-fit: cover; z-index: 1; }.ec-app .scan-stage .scan-placeholder { text-align: center; max-width: 14ch; font-size: var(--text-sm); }
+.ec-app .qr-scanner-feedback { background: var(--color-info-soft); border-radius: var(--radius-sm); padding: var(--space-4); }.ec-app #scanStatus[data-state="error"] { color: var(--color-error); }.ec-app #scanStatus[data-state="success"] { color: var(--color-success); }
+.ec-app #nextTicket { margin-bottom: var(--space-8); }.ec-app .overview-next { padding: var(--space-6); border-left: 4px solid var(--color-primary); background: white; border-radius: var(--radius-md); display: grid; gap: var(--space-3); }
+@media (max-width: 1100px) { .ec-app :is(.admin-stats,.moderator-stats,.student-stats) { grid-template-columns: repeat(2,minmax(0,1fr)); }.ec-app .event-grid { grid-template-columns: 1fr; } }
+@media (max-width: 1023px) {
+ .ec-app .dashboard-layout { display: block; }.ec-app .dashboard-header { position: relative; top: auto; height: auto; gap: var(--space-4); padding: var(--space-4); }
+ .ec-app .dashboard-header .menu-toggle { display: inline-flex; width: fit-content; }.ec-app .dashboard-header .header-nav { display: none; }.ec-app .dashboard-header .header-nav.menu-open { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }.ec-app .app-sidebar-title strong { font-size: var(--text-lg); }.ec-app .app-sidebar-foot { display: none; }
+}
+@media (max-width: 639px) {
+ .ec-app :is(.welcome-section,.moderator-welcome) { grid-template-columns: 1fr; padding: var(--space-6); }.ec-app :is(.welcome-illustration,.moderator-welcome-mark) { display: none; }
+ .ec-app :is(.event-toolbar,.proposal-form,.moderator-stats,.admin-stats,.student-stats,.admin-category-grid,.qr-scanner-event) { grid-template-columns: 1fr; }.ec-app .dashboard-header .header-nav.menu-open { grid-template-columns: 1fr; }
+ .ec-design #registrationsContainer .ec-ticket { grid-template-columns: 1fr; }.ec-design #registrationsContainer .ec-ticket-main { grid-column: 1;grid-row:1; }.ec-design #registrationsContainer .ticket-stub { grid-column: 1;grid-row:2; }.ec-design .ticket-stub .ec-eyebrow { writing-mode: horizontal-tb; }
+ .ec-design.ec-v2 dialog { padding: var(--space-6); }.ec-app .event-grid { grid-template-columns: 1fr; }
+}

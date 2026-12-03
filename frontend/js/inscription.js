@@ -4,8 +4,13 @@ const registerMessage = document.getElementById("registerMessage");
 const registerButton = document.getElementById("registerButton");
 
 if (registerForm && registerMessage && registerButton) {
+    const ui = window.EventCampusAuthUI.attach(registerForm, registerMessage, registerButton);
+    // Same host/origin convention as the shared header; API route and payload unchanged.
+    const registerApi = `${window.location.protocol === 'https:' ? window.location.origin : 'http://' + window.location.hostname + ':8080'}/api/auth/register`;
+    let pending = false;
     registerForm.addEventListener("submit", async function (event) {
         event.preventDefault();
+        if (pending || !registerForm.reportValidity()) return;
 
         const firstName = document
             .getElementById("firstName")
@@ -23,38 +28,40 @@ if (registerForm && registerMessage && registerButton) {
         const confirmPassword =
             document.getElementById("confirmPassword").value;
 
-        registerMessage.textContent = "";
+        ui.message('');
 
         // Vérification des champs obligatoires
         if (!firstName || !lastName || !email) {
-            registerMessage.textContent =
-                "Veuillez remplir tous les champs obligatoires.";
+            ui.message('Veuillez remplir tous les champs obligatoires.', 'error');
             return;
         }
 
         // Vérification du mot de passe
         if (password.length < 8) {
-            registerMessage.textContent =
-                "Le mot de passe doit contenir au moins 8 caractères.";
+            ui.message('Le mot de passe doit contenir au moins 8 caractères.', 'error');
             return;
         }
 
         // Vérification de la confirmation
         if (password !== confirmPassword) {
-            registerMessage.textContent =
-                "Les deux mots de passe ne correspondent pas.";
+            const confirmation = document.getElementById('confirmPassword');
+            confirmation.setCustomValidity('Les deux mots de passe ne correspondent pas.');
+            confirmation.reportValidity();
+            ui.message('Les deux mots de passe ne correspondent pas.', 'error');
             return;
         }
 
-        registerButton.disabled = true;
-        registerMessage.textContent =
-            "Création du compte en cours...";
+        pending = true;
+        let redirecting = false;
+        ui.busy(true, 'Création en cours…');
+        ui.message('Création de ton compte en cours…');
 
         try {
-            const response = await fetch(
-                "http://localhost:8080/api/auth/register",
+            const response = await window.EventCampusApi.fetch(
+                registerApi,
                 {
                     method: "POST",
+                    credentials: "include",
                     headers: {
                         "Content-Type": "application/json"
                     },
@@ -67,11 +74,14 @@ if (registerForm && registerMessage && registerButton) {
                 }
             );
 
-            const message = await response.text();
+            const text = await response.text();
+            let message = '', result = null;
+            try { result = JSON.parse(text); message = result?.message || ''; } catch { /* Only valid API responses confirm creation. */ }
+            if (typeof message !== 'string' || /^\s*</.test(message)) message = '';
 
-            if (response.ok) {
-                registerMessage.textContent =
-                    "Compte créé avec succès ! Redirection vers la connexion...";
+            if (response.ok && result && typeof result.message === 'string' && typeof result.email === 'string') {
+                ui.message('Compte créé avec succès ! Redirection vers la connexion…', 'success');
+                redirecting = true;
 
                 registerForm.reset();
 
@@ -79,17 +89,15 @@ if (registerForm && registerMessage && registerButton) {
                     window.location.href = "connexion.html";
                 }, 1500);
             } else {
-                registerMessage.textContent =
-                    message || "Impossible de créer le compte.";
+                ui.message(message || (response.ok ? 'Réponse du serveur invalide. Vérifie la création du compte avant de réessayer.' : 'Impossible de créer le compte. Réessaie dans quelques instants.'), 'error');
             }
 
         } catch (error) {
             console.error("Erreur d'inscription :", error);
 
-            registerMessage.textContent =
-                "Impossible de contacter le serveur. Vérifiez que le backend fonctionne.";
+            ui.message('Impossible de contacter le serveur. Vérifie ta connexion et réessaie.', 'error');
         } finally {
-            registerButton.disabled = false;
+            if (!redirecting) { pending = false; ui.busy(false); }
         }
     });
 } else {

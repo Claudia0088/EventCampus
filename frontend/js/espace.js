@@ -6,14 +6,10 @@
 
 /* 1. CONFIGURATION */
 
-const API_BASE_URL =
-    `http://${window.location.hostname}:8080/api/auth`;
-
-
 /* 2. ÉLÉMENTS DU PROFIL */
 
 const userEmailElement = document.getElementById("userEmail");
-const logoutButton = document.getElementById("logoutButton");
+
 
 const welcomeName = document.getElementById("welcomeName");
 const welcomeDescription =
@@ -53,7 +49,9 @@ const administrationAction =
 /* 4. MENU MOBILE */
 
 const menuToggle = document.getElementById("menuToggle");
+const headerNavigation = document.getElementById("dashboardNavigation");
 const sidebar = document.getElementById("sidebar");
+const headerBreakpoint = window.matchMedia("(max-width: 1023px)");
 
 const sidebarOverlay =
     document.getElementById("sidebarOverlay");
@@ -122,6 +120,12 @@ function initiale(prenom, nom) {
 /* 9. MENU MOBILE */
 
 function ouvrirMenu() {
+    if (headerNavigation) {
+        headerNavigation.classList.add("menu-open");
+        menuToggle?.setAttribute("aria-expanded", "true");
+        menuToggle?.setAttribute("aria-label", "Fermer le menu");
+        return;
+    }
     if (sidebar) {
         sidebar.classList.add("sidebar-open");
     }
@@ -139,6 +143,12 @@ function ouvrirMenu() {
 }
 
 function fermerMenu() {
+    if (headerNavigation) {
+        headerNavigation.classList.remove("menu-open");
+        menuToggle?.setAttribute("aria-expanded", "false");
+        menuToggle?.setAttribute("aria-label", "Ouvrir le menu");
+        return;
+    }
     if (sidebar) {
         sidebar.classList.remove("sidebar-open");
     }
@@ -158,6 +168,7 @@ function fermerMenu() {
 if (menuToggle) {
     menuToggle.addEventListener("click", function () {
         const menuOuvert =
+            headerNavigation ? headerNavigation.classList.contains("menu-open") :
             sidebar?.classList.contains("sidebar-open");
 
         if (menuOuvert) {
@@ -174,22 +185,33 @@ if (sidebarOverlay) {
 
 document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") {
+        const restoreFocus = headerNavigation?.classList.contains("menu-open");
         fermerMenu();
+        if (restoreFocus) menuToggle?.focus();
     }
 });
 
 window.addEventListener("resize", function () {
-    if (window.innerWidth > 850) {
+    if (headerNavigation ? !headerBreakpoint.matches : window.innerWidth > 850) {
         fermerMenu();
     }
 });
 
+
+if (headerNavigation) {
+    document.addEventListener("click", function (event) {
+        if (!event.target.closest(".dashboard-header")) fermerMenu();
+    });
+    document.addEventListener("focusin", function (event) {
+        if (!event.target.closest(".dashboard-header")) fermerMenu();
+    });
+}
 
 /* 10. NAVIGATION ENTRE LES RUBRIQUES */
 
 function configurerLiensNavigation() {
     const liens = document.querySelectorAll(
-        ".sidebar-nav a[href^='#']"
+        ".sidebar-nav a[href^='#'], .header-nav a[href^='#']"
     );
 
     function actualiserLienActif() {
@@ -210,6 +232,7 @@ function configurerLiensNavigation() {
 
     liens.forEach(function (link) {
         link.addEventListener("click", function () {
+            if (headerNavigation && headerBreakpoint.matches) menuToggle?.focus();
             fermerMenu();
 
             const cible = document.querySelector(
@@ -218,7 +241,7 @@ function configurerLiensNavigation() {
 
             if (cible) {
                 cible.scrollIntoView({
-                    behavior: "smooth",
+                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
                     block: "start"
                 });
             }
@@ -318,17 +341,14 @@ function configurerNavigation(role) {
 
 async function verifierSession() {
     try {
-        const response = await fetch(`${API_BASE_URL}/me`, {
-            method: "GET",
-            credentials: "include",
-            headers: {
-                Accept: "application/json"
-            }
-        });
+        const session = await window.EventCampusSession.ready;
+        const response = { status: session.status, ok: session.status === 200 };
 
         if (response.status === 401 || response.status === 403) {
-            localStorage.removeItem("loggedIn");
-            localStorage.removeItem("userEmail");
+            try {
+                localStorage.removeItem("loggedIn");
+                localStorage.removeItem("userEmail");
+            } catch { /* Browser storage is optional. */ }
 
             window.location.replace("connexion.html");
             return;
@@ -341,7 +361,7 @@ async function verifierSession() {
             return;
         }
 
-        const user = await response.json();
+        const user = session.user;
 
         const prenom = user.firstName || "";
         const nom = user.lastName || "";
@@ -364,7 +384,8 @@ async function verifierSession() {
         }
 
         // Redirection si le compte n'utilise pas le bon espace.
-        if (roleAttendu && role !== roleAttendu) {
+        if ((roleAttendu && role !== roleAttendu)
+                || document.documentElement.hasAttribute("data-role-entry")) {
             const pagesSelonRole = {
                 USER: "espace-user.html",
                 MODERATOR: "espace-moderator.html",
@@ -389,8 +410,10 @@ async function verifierSession() {
             return;
         }
 
-        localStorage.setItem("loggedIn", "true");
-        localStorage.setItem("userEmail", email);
+        try {
+            localStorage.setItem("loggedIn", "true");
+            localStorage.setItem("userEmail", email);
+        } catch { /* The verified server session remains authoritative. */ }
 
         const nomComplet =
             `${prenom} ${nom}`.trim() || email;
@@ -440,7 +463,7 @@ async function verifierSession() {
 /* 13. RECHERCHE D'ÉVÉNEMENTS */
 
 function filtrerEvenements() {
-    if (!eventsContainer) {
+    if (!eventsContainer || eventsContainer.dataset.liveEvents) {
         return;
     }
 
@@ -523,52 +546,7 @@ if (eventCategoryFilter) {
 }
 
 
-/* 14. DÉCONNEXION */
-
-if (logoutButton) {
-    logoutButton.addEventListener("click", async function () {
-        if (logoutButton.disabled) {
-            return;
-        }
-
-        logoutButton.disabled = true;
-
-        const ancienTexte = logoutButton.textContent;
-        logoutButton.textContent = "Déconnexion en cours...";
-
-        try {
-            const response = await fetch(
-                `${API_BASE_URL}/logout`,
-                {
-                    method: "POST",
-                    credentials: "include",
-                    headers: {
-                        Accept: "application/json"
-                    }
-                }
-            );
-
-            if (!response.ok) {
-                console.error(
-                    "Le serveur n'a pas confirmé la déconnexion."
-                );
-            }
-
-        } catch (error) {
-            console.error(
-                "Erreur lors de la déconnexion :",
-                error
-            );
-
-        } finally {
-            localStorage.removeItem("loggedIn");
-            localStorage.removeItem("userEmail");
-
-            window.location.replace("../index.html");
-        }
-    });
-}
-
+/* Logout is handled by the shared header. */
 
 /* 15. INITIALISATION */
 

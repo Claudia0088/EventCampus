@@ -1,21 +1,27 @@
 package com.eventcampus.backend.controller;
 
 import com.eventcampus.backend.dto.LoginRequest;
+import com.eventcampus.backend.dto.RegisterRequest;
 import com.eventcampus.backend.entity.User;
 import com.eventcampus.backend.service.AuthService;
+import com.eventcampus.backend.service.RegisterService;
 
+import jakarta.validation.Valid;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.http.CacheControl;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,13 +32,23 @@ import java.util.Map;
 public class AuthController {
 
     private final AuthService authService;
+    private final RegisterService registerService;
     private final SecurityContextRepository securityContextRepository;
 
     public AuthController(
             AuthService authService,
+            RegisterService registerService,
             SecurityContextRepository securityContextRepository) {
         this.authService = authService;
+        this.registerService = registerService;
         this.securityContextRepository = securityContextRepository;
+    }
+
+    @GetMapping("/csrf")
+    public ResponseEntity<Map<String, String>> csrf(CsrfToken token) {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(Map.of("token", token.getToken()));
     }
 
     @PostMapping("/login")
@@ -142,85 +158,23 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<?> register(
-            @RequestBody RegisterRequest request) {
+            @Valid @RequestBody RegisterRequest request,
+            BindingResult bindingResult) {
 
-        if (request == null
-                || request.getFirstName() == null
-                || request.getLastName() == null
-                || request.getEmail() == null
-                || request.getPassword() == null) {
+        if (bindingResult.hasErrors()) {
             return ResponseEntity.badRequest().body(
-                    Map.of("message", "Tous les champs sont obligatoires.")
+                    Map.of("message", "Les données d'inscription sont invalides.")
             );
         }
 
-        try {
-            User user = authService.register(
-                    request.getFirstName(),
-                    request.getLastName(),
-                    request.getEmail(),
-                    request.getPassword()
-            );
+        User user = registerService.register(request);
 
-            return ResponseEntity.status(HttpStatus.CREATED).body(
-                    Map.of(
-                            "message", "Inscription réussie",
-                            "email", user.getEmail()
-                    )
-            );
-
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(
-                    Map.of("message", e.getMessage())
-            );
-
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
-                    Map.of("message", e.getMessage())
-            );
-        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                Map.of(
+                        "message", "Inscription réussie",
+                        "email", user.getEmail()
+                )
+        );
     }
 
-    public static class RegisterRequest {
-
-        private String firstName;
-        private String lastName;
-        private String email;
-        private String password;
-
-        public RegisterRequest() {
-        }
-
-        public String getFirstName() {
-            return firstName;
-        }
-
-        public void setFirstName(String firstName) {
-            this.firstName = firstName;
-        }
-
-        public String getLastName() {
-            return lastName;
-        }
-
-        public void setLastName(String lastName) {
-            this.lastName = lastName;
-        }
-
-        public String getEmail() {
-            return email;
-        }
-
-        public void setEmail(String email) {
-            this.email = email;
-        }
-
-        public String getPassword() {
-            return password;
-        }
-
-        public void setPassword(String password) {
-            this.password = password;
-        }
-    }
 }

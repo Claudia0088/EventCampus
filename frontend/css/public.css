@@ -1,0 +1,30 @@
+/* Phase 2 only. Legacy header/dashboard rules remain intact outside this scope. */
+.ec-public-page #siteHeader { background: var(--color-background); }
+.ec-public-page #siteHeader .site-header { padding-inline: max(24px, calc((100vw - 1248px) / 2)); background: var(--color-background); color: var(--color-text); border-color: var(--color-border); font-family: var(--font-body); }
+.ec-public-page #siteHeader .site-brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-heading); font-size: 20px; font-weight: 700; letter-spacing: -.04em; color: var(--color-text); text-transform: uppercase; }
+.ec-public-page #siteHeader .site-brand::before { content: ''; width: 36px; height: 36px; flex-shrink: 0; background: url('../images/eventcampus-mark.svg') center / contain no-repeat; transform: rotate(-8deg); }
+.ec-public-page #siteHeader a,.ec-public-page #siteHeader button { color: var(--color-text); font-size: var(--text-sm); }
+.ec-public-page #siteHeader .site-navigation > a,.ec-public-page #siteHeader .site-session-links > a:not(.site-action) { display: inline-flex; align-items: center; min-height: 44px; }
+.ec-public-page #siteHeader a:hover,.ec-public-page #siteHeader a[aria-current] { color: var(--color-primary); }
+.ec-public-page #siteHeader .site-action { border: 1px solid var(--color-primary); background: var(--color-primary); color: white; border-radius: var(--radius-sm); min-height: 44px; display: inline-flex; align-items: center; justify-content: center; font-weight: 600; }
+.ec-public-page #siteHeader .site-action:hover { background: var(--color-primary-hover); color: white; }
+.ec-public-page #siteHeader a.site-action[aria-current] { color: white; text-decoration: underline; text-underline-offset: .25em; }
+.ec-public-page #siteHeader .site-menu-toggle { min-height: 44px; border-color: var(--color-control-border); background: var(--color-surface); }
+.ec-public-page .ep-footer { margin-top: var(--space-16); padding-block: var(--space-12) var(--space-6); border-top: 1px solid var(--color-border); }
+.ec-public-page .ep-footer-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-8); flex-wrap: wrap; }
+.ec-public-page .ep-footer-brand { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-heading); font-size: var(--text-lg); font-weight: 700; color: var(--color-text); text-decoration: none; letter-spacing: -.04em; }
+.ec-public-page .ep-footer-brand img { width: 32px; height: 32px; }
+.ec-public-page .ep-footer p { color: var(--color-muted); font-size: var(--text-sm); margin-top: var(--space-3); max-width: 40ch; }
+.ec-public-page .ep-footer nav { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); }
+.ec-public-page .ep-footer nav a { color: var(--color-text); font-size: var(--text-sm); min-height: 44px; display: inline-flex; align-items: center; }
+.ec-public-page .ep-footer-bottom { border-top: 1px solid var(--color-border); margin-top: var(--space-8); padding-top: var(--space-4); display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); font-size: var(--text-xs); color: var(--color-muted); }
+.ec-public-page .ep-dark :focus-visible { outline-color: #C4B5FD; }
+.ec-public-page .ep-dark .ec-button--secondary { color: white; background: transparent; border-color: #929DB7; }
+.ec-public-page .ep-dark .ec-button--secondary:hover { background: #303957; }
+.ec-public-page .ep-brandline { display: inline-flex; align-items: center; gap: var(--space-2); color: #C4B5FD; }
+.ec-public-page .ep-text-link { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-weight: 600; font-size: var(--text-sm); }
+@media (max-width: 700px) {
+  .ec-public-page #siteHeader .site-header { padding: 16px; gap: 12px; }
+  .ec-public-page #siteHeader .site-navigation { gap: 8px; }
+  .ec-public-page #siteHeader .site-session-links { align-items: stretch; }
+}

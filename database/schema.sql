@@ -8,7 +8,7 @@ CREATE TABLE roles (
     id_role INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(50) NOT NULL UNIQUE,
     description VARCHAR(255)
-);
+) ENGINE=InnoDB;
 
 -- ============================================================
 -- 2. USERS
@@ -27,7 +27,7 @@ CREATE TABLE users (
     CONSTRAINT fk_users_role
         FOREIGN KEY (id_role)
         REFERENCES roles(id_role)
-);
+) ENGINE=InnoDB;
 
 -- ============================================================
 -- 3. CATEGORIES
@@ -37,7 +37,7 @@ CREATE TABLE categories (
     id_category INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL UNIQUE,
     description VARCHAR(255)
-);
+) ENGINE=InnoDB;
 
 -- ============================================================
 -- 4. EVENTS
@@ -69,7 +69,7 @@ CREATE TABLE events (
 
     CONSTRAINT chk_events_capacity
         CHECK (capacity > 0)
-);
+) ENGINE=InnoDB;
 
 -- ============================================================
 -- 5. REGISTRATIONS
@@ -92,7 +92,7 @@ CREATE TABLE registrations (
 
     CONSTRAINT uq_registration_user_event
         UNIQUE (id_user, id_event)
-);
+) ENGINE=InnoDB;
 
 -- ============================================================
 -- 6. QR CODES
@@ -109,7 +109,7 @@ CREATE TABLE qr_codes (
     CONSTRAINT fk_qr_codes_registration
         FOREIGN KEY (id_registration)
         REFERENCES registrations(id_registration)
-);
+) ENGINE=InnoDB;
 
 -- ============================================================
 -- 7. ATTENDANCES
@@ -124,7 +124,7 @@ CREATE TABLE attendances (
     CONSTRAINT fk_attendances_registration
         FOREIGN KEY (id_registration)
         REFERENCES registrations(id_registration)
-);
+) ENGINE=InnoDB;
 
 -- ============================================================
 -- 8. MODERATIONS
@@ -145,7 +145,7 @@ CREATE TABLE moderations (
     CONSTRAINT fk_moderations_moderator
         FOREIGN KEY (id_moderator)
         REFERENCES users(id_user)
-);
+) ENGINE=InnoDB;
 
 -- ============================================================
 -- 9. NOTIFICATIONS
@@ -163,7 +163,7 @@ CREATE TABLE notifications (
     CONSTRAINT fk_notifications_user
         FOREIGN KEY (id_user)
         REFERENCES users(id_user)
-);
+) ENGINE=InnoDB;
 
 -- ============================================================
 -- 10. FAVORITES
@@ -185,7 +185,7 @@ CREATE TABLE favorites (
 
     CONSTRAINT uq_favorite_user_event
         UNIQUE (id_user, id_event)
-);
+) ENGINE=InnoDB;
 
 -- ============================================================
 -- 11. REVIEWS
@@ -212,7 +212,7 @@ CREATE TABLE reviews (
 
     CONSTRAINT chk_review_rating
         CHECK (rating BETWEEN 1 AND 5)
-);
+) ENGINE=InnoDB;
 
 -- ============================================================
 -- 12. EVENT IMAGES
@@ -228,7 +228,7 @@ CREATE TABLE event_images (
     CONSTRAINT fk_event_images_event
         FOREIGN KEY (id_event)
         REFERENCES events(id_event)
-);
+) ENGINE=InnoDB;
 
 -- ============================================================
 -- 13. WAITLISTS
@@ -252,7 +252,7 @@ CREATE TABLE waitlists (
 
     CONSTRAINT uq_waitlist_user_event
         UNIQUE (id_user, id_event)
-);
+) ENGINE=InnoDB;
 
 -- ============================================================
 -- DONNEES DE BASE : ROLES

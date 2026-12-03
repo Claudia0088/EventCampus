@@ -1,180 +1,51 @@
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Connexion - EventCampus</title>
-
-    <!-- CSS global -->
-    <link rel="stylesheet" href="../css/style.css">
-
-    <!-- CSS spécifique à l'authentification -->
-    <link rel="stylesheet" href="../css/auth.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EventCampus — Beyond the Classroom. Découvre les événements du campus et participe à la vie étudiante.">
+  <title>Connexion — EventCampus</title>
+  <link rel="icon" type="image/svg+xml" href="../images/eventcampus-mark.svg">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/layouts.css">
+  <link rel="stylesheet" href="../css/header.css">
+  <link rel="stylesheet" href="../css/public.css">
+  <link rel="stylesheet" href="../css/auth-pages.css">
+  <script src="../js/api.js" defer></script>
+  <script src="../js/header.js" defer></script>
+  <script src="../js/public-ui.js" defer></script>
+  <script src="../js/auth.js" defer></script>
 </head>
+<body class="ec-design ec-public-page ec-auth-page">
+  <a class="ec-skip-link" href="#contenu">Aller au formulaire</a>
+  <div id="siteHeader"></div>
+  <main id="contenu" class="ec-container" tabindex="-1">
+    <div class="ea-shell ">
+      <section class="ea-form-panel" aria-labelledby="authTitle">
+        <span class="ec-eyebrow" style="color:var(--color-primary)">Heureux de te retrouver</span>
+        <h1 id="authTitle">Reviens dans le mouvement.</h1>
+        <p class="ea-description">Connecte-toi pour retrouver ton espace, tes inscriptions et tes prochaines expériences.</p>
+        <p class="ec-help" style="margin-top:var(--space-3)">Tous les champs sont obligatoires.</p>
+        <form id="loginForm" class="ea-form" aria-describedby="loginMessage">
 
-<body>
+          <div class="ec-field"><label class="ec-label" for="email">Adresse e-mail</label><input class="ec-input" id="email" name="email" type="email" autocomplete="email" required  placeholder="prenom.nom@exemple.fr"></div>
+          <div class="ec-field"><label class="ec-label" for="password">Mot de passe</label><div class="ec-input-action"><input class="ec-input" id="password" name="password" type="password" autocomplete="current-password" required  ><button class="ec-button ec-button--quiet ec-button--icon" type="button" data-password-toggle="password" aria-controls="password" aria-pressed="false" aria-label="Afficher le mot de passe"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#eye"/></svg></button></div></div>
 
-    <!-- =========================
-         HEADER
-         ========================= -->
-
-    <header>
-
-        <div class="logo">
-            <a href="../index.html">EventCampus</a>
-        </div>
-
-        <nav class="mainNavigation">
-
-            <a href="../index.html">
-                Accueil
-            </a>
-
-            <a href="evenements.html">
-                Événements
-            </a>
-
-            <a href="connexion.html">
-                Connexion
-            </a>
-
-            <a href="inscription.html">
-                Inscription
-            </a>
-
-        </nav>
-
-    </header>
-
-
-    <!-- =========================
-         MAIN
-         ========================= -->
-
-    <main>
-
-        <section class="authSection">
-
-            <div class="authCard">
-
-                <h1>
-                    Connexion
-                </h1>
-
-                <p class="authDescription">
-                    Connectez-vous à votre compte EventCampus
-                    pour accéder à votre espace.
-                </p>
-
-
-                <!-- Formulaire -->
-
-                <form id="loginForm">
-
-
-                    <!-- Email -->
-
-                    <div class="formGroup">
-
-                        <label for="email">
-                            Adresse e-mail
-                        </label>
-
-                        <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            placeholder="exemple@email.com"
-                            required
-                        >
-
-                    </div>
-
-
-                    <!-- Mot de passe -->
-
-                    <div class="formGroup">
-
-                        <label for="password">
-                            Mot de passe
-                        </label>
-
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            placeholder="Votre mot de passe"
-                            required
-                        >
-
-                    </div>
-
-
-                    <!-- Message -->
-
-                    <p
-                        id="loginMessage"
-                        class="formMessage"
-                    ></p>
-
-
-                    <!-- Bouton -->
-
-                    <button
-                        type="submit"
-                        class="primaryButton authButton"
-                    >
-                        Se connecter
-                    </button>
-
-                </form>
-
-
-                <!-- Inscription -->
-
-                <p class="authFooter">
-
-                    Pas encore de compte ?
-
-                    <a href="inscription.html">
-                        S'inscrire
-                    </a>
-
-                </p>
-
-
-                <!-- Retour accueil -->
-
-                <a
-                    href="../index.html"
-                    class="backLink"
-                >
-                    ← Retour à l'accueil
-                </a>
-
-            </div>
-
-        </section>
-
-    </main>
-
-
-    <!-- =========================
-         FOOTER
-         ========================= -->
-
-    <footer>
-
-        <p>
-            © 2026 EventCampus - Projet étudiant
-        </p>
-
-    </footer>
-
-    <script src="../js/auth.js"></script>
-
+          <p id="loginMessage" class="ea-message" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></p>
+          <button id="loginButton" class="ec-button ea-submit" type="submit"><span data-submit-label>Se connecter</span><span class="ec-spinner" data-submit-spinner aria-hidden="true" hidden></span><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#arrow"/></svg></button>
+        </form>
+        <div class="ea-form-footer">Pas encore de compte ? <a href="inscription.html">Créer mon compte</a></div>
+        <a class="ep-text-link ea-back" href="../index.html">Retour à l’accueil <svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#arrow"/></svg></a>
+        <noscript><p class="ec-alert ec-alert--warning">Active JavaScript pour te connecter en toute sécurité via le serveur.</p></noscript>
+      </section>
+      <aside class="ea-art ep-dark" aria-labelledby="authArtTitle">
+        <div><span class="ec-eyebrow ep-brandline"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#ticket"/></svg> Beyond the Classroom</span><h2 id="authArtTitle">Les meilleures expériences <em>commencent ici.</em></h2><p class="ea-art-intro">Le campus ne s’arrête pas aux cours. Retrouve ce qui te rassemble, t’inspire et te donne envie de participer.</p></div>
+        <div><div class="ea-art-ticket"><div class="ea-art-ticket-main"><span class="ec-eyebrow">Une place pour tes envies</span><strong>Rendez-vous hors des cours.</strong><span class="ec-eyebrow">Découvrir / Rencontrer / Participer</span></div><div class="ea-art-ticket-stub"><svg class="ec-icon" aria-hidden="true"><use href="../images/eventcampus-symbols.svg#ticket"/></svg></div></div><p class="ea-art-caption">Composition graphique EventCampus · ceci n’est pas un billet</p></div>
+      </aside>
+    </div>
+  </main>
+  <footer class="ec-container ea-bottom"><span>© <span data-current-year>2026</span> EventCampus </span><span>Beyond the Classroom</span></footer>
 </body>
-
 </html>
