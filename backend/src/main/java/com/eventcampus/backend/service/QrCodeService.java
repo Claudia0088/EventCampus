@@ -9,6 +9,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.*;
 import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
+import javax.imageio.stream.MemoryCacheImageOutputStream;
 import java.io.ByteArrayOutputStream;
 import java.util.Map;
 
@@ -58,7 +59,14 @@ public class QrCodeService {
                     Map.of(EncodeHintType.MARGIN, 4, EncodeHintType.ERROR_CORRECTION, com.google.zxing.qrcode.decoder.ErrorCorrectionLevel.M));
             var image = new BufferedImage(360, 360, BufferedImage.TYPE_INT_RGB);
             for (int y = 0; y < 360; y++) for (int x = 0; x < 360; x++) image.setRGB(x, y, matrix.get(x,y) ? 0x1e293b : 0xffffff);
-            var output = new ByteArrayOutputStream(); ImageIO.write(image, "png", output); return output.toByteArray();
+            var output = new ByteArrayOutputStream();
+            // A ticket fits in memory and needs no temporary image file on the server.
+            try (var imageOutput = new MemoryCacheImageOutputStream(output)) {
+                if (!ImageIO.write(image, "png", imageOutput)) {
+                    throw new IllegalStateException("PNG encoder unavailable");
+                }
+            }
+            return output.toByteArray();
         } catch (Exception error) { throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Génération du QR code indisponible."); }
     }
     // Prepared for a future authorized scanner. No public verification or attendance endpoint exists.
