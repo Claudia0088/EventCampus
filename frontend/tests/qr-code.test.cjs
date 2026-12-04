@@ -29,7 +29,11 @@ function fixture(options = {}) {
         }
     });
     const button = new Element();
-    return { nodes, calls, revoked, button, open: () => window.EventCampusQr.open({idRegistration:20,event:{title:'Demo',eventDate:'2026-11-05',eventTime:'14:00:00'}},button) };
+    return { nodes, calls, revoked, button, open: () => window.EventCampusQr.open({idRegistration:20,event:{title:'Demo',eventDate:'2026-11-05',eventTime:'14:00:00'}},button),
+        updateRegistrations: (role, fresh, eligible) => {
+            window.EventCampusRegistrations = { snapshot: () => ({ role, fresh }), canViewQr: () => eligible };
+            document.dispatchEvent(new Event('eventcampus:registrations'));
+        } };
 }
 test('private QR is loaded by POST with cookies and no-store, HTTPS uses same origin', async () => {
     const f = fixture({https:true}); await f.open();
@@ -42,6 +46,24 @@ test('closing QR revokes the image, aborts the request and restores focus', asyn
     const f = fixture(); await f.open(); f.nodes.registrationQrDialog.close();
     assert.deepEqual(f.revoked,['blob:fixture']); assert.equal(f.calls[0].request.signal.aborted,true);
     assert.equal(f.nodes.registrationQrImage.hidden,true); assert.equal(f.button.focused,true);
+});
+test('a temporary ticket refresh leaves the QR visible', async () => {
+    const f = fixture();
+    await f.open();
+    f.updateRegistrations('USER', false, false);
+    f.updateRegistrations('USER', true, true);
+    assert.equal(f.nodes.registrationQrDialog.open, true);
+    assert.equal(f.nodes.registrationQrImage.src, 'blob:fixture');
+    assert.deepEqual(f.revoked, []);
+});
+test('confirmed loss of eligibility clears the QR and leaves the explanation visible', async () => {
+    const f = fixture();
+    await f.open();
+    f.updateRegistrations('USER', true, false);
+    assert.equal(f.nodes.registrationQrDialog.open, true);
+    assert.equal(f.nodes.registrationQrImage.hidden, true);
+    assert.deepEqual(f.revoked, ['blob:fixture']);
+    assert.match(f.nodes.registrationQrStatus.textContent, /n’est plus disponible/);
 });
 test('missing session provides reconnect guidance', async () => {
     const f = fixture({status:401}); await f.open();

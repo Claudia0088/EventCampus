@@ -21,7 +21,7 @@ class Element {
     }
 }
 const tick = () => new Promise(resolve => setImmediate(resolve));
-async function setup({ visitor = false, enrolled = false, fail = false, delayed = false, mineError = false, availabilityError = false, missingAfterWrite = false, registrationStatus = 'REGISTERED', missingDate = false, closed = false } = {}) {
+async function setup({ visitor = false, enrolled = false, fail = false, delayed = false, mineError = false, availabilityError = false, missingAfterWrite = false, registrationStatus = 'REGISTERED', missingDate = false, closed = false, openQr } = {}) {
     const nodes = Object.fromEntries(['registrationsContainer', 'registrationsMessage', 'registrationActionMessage',
         'registrationCancelDialog', 'registrationCancelForm', 'keepRegistration', 'confirmRegistrationCancel',
         'registrationCancelError', 'registrationCancelProgress', 'registrationCancelDescription', 'evenements'].map(key => [key, new Element()]));
@@ -35,7 +35,8 @@ async function setup({ visitor = false, enrolled = false, fail = false, delayed 
         URL, Event, Map, Error, TypeError,
         document: { currentScript: { src: 'http://127.0.0.1:5501/frontend/js/event-registrations.js' },
             getElementById: key => nodes[key], createElement: () => new Element(), dispatchEvent() {} },
-        window: { location: { hostname: '127.0.0.1', hash: '#inscriptions', assign: url => { destination = url; } }, confirm: () => confirmed },
+        window: { location: { hostname: '127.0.0.1', hash: '#inscriptions', assign: url => { destination = url; } }, confirm: () => confirmed,
+            EventCampusQr: openQr ? { open: openQr } : undefined },
         fetch: async (url, options) => {
             assert.equal(options.credentials, 'include');
             if (url.endsWith('/auth/me')) return { ok: !visitor, status: visitor ? 401 : 200, json: async () => ({ role: 'USER' }) };
@@ -49,7 +50,7 @@ async function setup({ visitor = false, enrolled = false, fail = false, delayed 
             if (url.endsWith('/availability')) return availabilityError ? { ok: false, status: 503, json: async () => ({ message: 'Disponibilités indisponibles' }) } : { ok: true, json: async () => [{ idEvent: '10', capacity: 1, remaining: current ? 0 : 1, open: !closed }] };
             reads++;
             if (mineError) return { ok: false, status: 500, json: async () => ({ message: 'Billets indisponibles' }) };
-            const items = (current || archived) && !(missingAfterWrite && writes) ? [{ idRegistration: '20', status: current ? registrationStatus : 'CANCELLED', event: { ...event, idEvent: '10' }, cancellable: current }] : [];
+            const items = (current || archived) && !(missingAfterWrite && writes) ? [{ idRegistration: '20', status: current ? registrationStatus : 'CANCELLED', event: { ...event, idEvent: '10' }, cancellable: current, qrEligible: current }] : [];
             if (holdMine) { holdMine = false; await new Promise(resolve => { releaseMine = resolve; }); }
             return { ok: true, json: async () => items };
         }
@@ -74,6 +75,14 @@ test('registers through API and refreshes membership and remaining seats', async
     const app = await setup(); app.controls().children.at(-1).handlers.click(); await tick();
     assert.equal(app.writes(), 1); assert.equal(app.controls().children.at(-1).textContent, 'Déjà inscrit');
     assert.match(app.controls().children[0].textContent, /^0 place/); assert.equal(app.nodes.registrationsContainer.children.length, 1);
+    assert.match(app.nodes.registrationActionMessage.children.at(-1).href, /espace-user\.html#inscriptions$/);
+});
+test('opens the personal QR after the server confirms the new eligible ticket', async () => {
+    const opened = [];
+    const app = await setup({ openQr: item => opened.push(item.idRegistration) });
+    app.controls().children.at(-1).handlers.click();
+    await tick();
+    assert.deepEqual(opened, ['20']);
 });
 test('cancellation requires confirmation and releases the place', async () => {
     const app = await setup({ enrolled: true });

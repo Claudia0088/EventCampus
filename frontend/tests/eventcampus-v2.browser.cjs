@@ -128,7 +128,7 @@ async function main() {
         await until('document.getElementById("moderationConfirmStatus").textContent.includes("JSON")');assert.ok(await evaluate('document.getElementById("moderationConfirmDialog").open'));
         fixture.state.malformedMutation=false;await submit('moderationConfirmForm');await until('!document.getElementById("moderationConfirmDialog").open');assert.equal(fixture.state.events[3].status,'REFUSE');
         record('Moderator: approve/reject, native confirmation, double guard, JSON error without false success');
-        await evaluate('document.getElementById("scanEvent").value="41";document.getElementById("scanEvent").dispatchEvent(new Event("change"));document.getElementById("scanAlternative").open=true');
+        await evaluate('document.getElementById("scanEvent").value="41";document.getElementById("scanEvent").dispatchEvent(new Event("change"))');
         await capture('scanner-1440','#scanner');
         const photo=`(() => {const transfer=new DataTransfer();transfer.items.add(new File(['Test sans QR réel'],'fixture.png',{type:'image/png'}));document.getElementById('scanImage').files=transfer.files;document.getElementById('scanImageForm').requestSubmit();})()`;
         await evaluate(photo);await until('document.getElementById("scanStatus").textContent.includes("déjà enregistrée")');

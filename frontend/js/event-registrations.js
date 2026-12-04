@@ -68,6 +68,11 @@
             say(mine.length ? '' : 'Vous n’avez pas encore d’inscription.', 'info', 'mine');
         } catch (error) {
             mineReady = false;
+            if (error.status === 401 || error.status === 403) {
+                role = null;
+                mine = [];
+                mineLoaded = false;
+            }
             say('Impossible de charger les billets. ' + error.message + (mine.length ? ' Les billets déjà affichés sont conservés ; actualise pour vérifier leur état.' : ''), 'error', 'mine');
             throw error;
         } finally { mineLoading = false; notify(); }
@@ -150,7 +155,17 @@
                 if (busy || button.disabled) return;
                 if (!role) { login(); return; }
                 change(`/user/events/${eventId}/registrations`, 'POST', {
-                    confirm: items => items.some(item => id(item.event.idEvent) === eventId && item.status === 'REGISTERED')
+                    confirm: items => items.some(item => id(item.event.idEvent) === eventId && item.status === 'REGISTERED'),
+                    onSuccess: () => {
+                        const ticket = mine.find(item => id(item.event.idEvent) === eventId && item.status === 'REGISTERED');
+                        if (ticket?.qrEligible && mineReady && window.EventCampusQr) {
+                            window.EventCampusQr.open(ticket, button);
+                        } else if (catalogueNotice) {
+                            const link = node('a', ' Ouvrir mes billets');
+                            link.href = new URL('pages/espace-user.html#inscriptions', frontend).href;
+                            catalogueNotice.append(link);
+                        }
+                    }
                 });
             });
             group.append(button); return group;

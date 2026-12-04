@@ -19,7 +19,17 @@
         if (focus) { focus.setAttribute('tabindex', '-1'); focus.focus(); }
     });
     document.addEventListener('eventcampus:registrations', () => {
-        if (dialog.open && selected != null && !window.EventCampusRegistrations?.canViewQr(selected)) dialog.close();
+        if (!dialog.open || selected == null) return;
+        const registrations = window.EventCampusRegistrations;
+        const state = registrations?.snapshot();
+        if (!state || (state.role === 'USER' && (!state.fresh || registrations.canViewQr(selected)))) return;
+
+        requestNumber++;
+        request?.abort();
+        clearImage();
+        selected = null;
+        status.textContent = 'Ce QR code n’est plus disponible. Vérifie ton inscription et ta connexion.';
+        dialog.setAttribute('aria-busy', 'false');
     });
     window.EventCampusQr = {
         async open(item, button) {
